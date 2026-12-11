@@ -206,7 +206,9 @@ def resumo_por_tipo(
     if data_pagamento_ate is not None:
         q = q.filter(func.date(Lancamento.data_pagamento) <= data_pagamento_ate)
     if natureza is not None:
-        q = q.filter(tipo_conta.natureza_conta == natureza)
+        # Natureza do LANÇAMENTO (não do tipo): um reembolso de tipo Débito pode ter natureza
+        # Crédito e tem que somar onde o card /resumo o soma.
+        q = q.filter(Lancamento.natureza_lancamento == natureza)
 
     q = q.group_by(tipo_conta.id_tipo_conta, tipo_conta.descricao_conta, tipo_conta.natureza_conta)
     q = q.order_by(func.sum(func.coalesce(Lancamento.valor_pago, Lancamento.valor)).desc())

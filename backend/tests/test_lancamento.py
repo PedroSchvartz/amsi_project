@@ -538,6 +538,43 @@ def test_resumo_por_tipo_filtro_natureza(client, headers_admin, lancamento, usua
     assert all(item["natureza_conta"] == "Debito" for item in data)
 
 
+def test_resumo_por_tipo_filtra_pela_natureza_do_lancamento(
+    client, headers_admin, usuario_base, clifor_base, tipo_lancamento_base
+):
+    """Regressão (bug emergencial 2026-12): a lista soma pela natureza do LANÇAMENTO, não do
+    tipo. Lançamento Crédito em tipo Débito (ex.: reembolso) tem que aparecer em
+    natureza=Credito e NÃO em natureza=Debito — igual ao card /resumo."""
+    from datetime import datetime, date
+    hoje = date.today().isoformat()
+    id_tipo = tipo_lancamento_base["id_tipo_conta"]  # tipo de natureza Debito
+
+    r = client.post("/lancamento/", json={
+        "id_usuario_fk_lancamento": usuario_base["id_usuario"],
+        "id_clifor_relacionado_fk": clifor_base["id_clifor"],
+        "id_tipo_conta_fk": id_tipo,
+        "valor": "77.00",
+        "data_vencimento": hoje,
+        "natureza_lancamento": "Credito",
+    }, headers=headers_admin)
+    assert r.status_code == 200, r.text
+    id_lanc = r.json()["id_lancamento"]
+    try:
+        client.put(f"/lancamento/{id_lanc}", json={
+            "data_pagamento": datetime.now().isoformat(),
+            "valor_pago": "77.00"
+        }, headers=headers_admin)
+
+        url = f"/lancamento/resumo-por-tipo?data_pagamento_de={hoje}&data_pagamento_ate={hoje}"
+        cred = client.get(url + "&natureza=Credito", headers=headers_admin).json()
+        item = next(i for i in cred if i["id_tipo_conta"] == id_tipo)
+        assert float(item["total"]) == 77.0 and item["quantidade"] == 1
+
+        deb = client.get(url + "&natureza=Debito", headers=headers_admin).json()
+        assert not any(i["id_tipo_conta"] == id_tipo for i in deb)
+    finally:
+        client.delete(f"/lancamento/{id_lanc}", headers=headers_admin)
+
+
 def test_resumo_por_tipo_valor_pago_null(client, headers_admin, lancamento, usuario_base):
     """Lançamento quitado sem valor_pago deve usar valor no total.
 
