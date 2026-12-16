@@ -9,6 +9,7 @@ function Login() {
 	const [searchParams] = useSearchParams();
 	const [email, setEmail] = useState(() => searchParams.get('email') ?? '');
 	const [senha, setSenha] = useState('');
+	const [mostrarSenha, setMostrarSenha] = useState(false);
 	const [erro, setErro] = useState('');
 	const [modoDemo, setModoDemo] = useState(false);
 	// Contador de falhas de credencial (401) por e-mail — controla a dica de senha esquecida
@@ -133,6 +134,7 @@ function Login() {
 
 								{msgRecuperar ? (
 									<p
+										role="status"
 										style={{
 											padding: '12px 14px',
 											background: 'rgba(34,197,94,0.08)',
@@ -152,6 +154,7 @@ function Login() {
 											<input
 												id="login-recuperar"
 												type="text"
+												autoComplete="username"
 												placeholder="seu login ou e-mail"
 												value={email}
 												onChange={(e) => setEmail(e.target.value)}
@@ -163,7 +166,11 @@ function Login() {
 											{enviandoRecuperar ? 'Enviando…' : 'Enviar link de recuperação'}
 										</button>
 
-										{erro && <p className="login-erro">{erro}</p>}
+										{erro && (
+											<p className="login-erro" role="alert">
+												{erro}
+											</p>
+										)}
 									</form>
 								)}
 
@@ -198,6 +205,7 @@ function Login() {
 										<input
 											id="email"
 											type="text"
+											autoComplete="username"
 											placeholder="CPF ou seu@email.com"
 											value={email}
 											onChange={(e) => setEmail(e.target.value)}
@@ -207,19 +215,48 @@ function Login() {
 
 									<div className="input-group">
 										<label htmlFor="senha">Senha</label>
-										<input
-											id="senha"
-											type="password"
-											placeholder="••••••••"
-											value={senha}
-											onChange={(e) => setSenha(e.target.value)}
-											required
-										/>
+										<div style={{ position: 'relative', width: '100%' }}>
+											<input
+												id="senha"
+												type={mostrarSenha ? 'text' : 'password'}
+												autoComplete="current-password"
+												placeholder="••••••••"
+												value={senha}
+												onChange={(e) => setSenha(e.target.value)}
+												required
+												style={{ paddingRight: '3.5rem', width: '100%' }}
+											/>
+											<button
+												type="button"
+												onClick={() => setMostrarSenha((v) => !v)}
+												aria-pressed={mostrarSenha}
+												aria-label={mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
+												style={{
+													position: 'absolute',
+													right: '8px',
+													top: '50%',
+													transform: 'translateY(-50%)',
+													background: 'none',
+													border: 'none',
+													color: 'var(--primary)',
+													fontSize: '0.78rem',
+													fontWeight: 500,
+													cursor: 'pointer',
+													padding: '4px 6px'
+												}}
+											>
+												{mostrarSenha ? 'Ocultar' : 'Mostrar'}
+											</button>
+										</div>
 									</div>
 
 									<button type="submit">Entrar</button>
 
-									{erro && <p className="login-erro">{erro}</p>}
+									{erro && (
+										<p className="login-erro" role="alert">
+											{erro}
+										</p>
+									)}
 
 									{tentativas >= 3 && email.trim() !== '' && email === emailTentativas && (
 										<p className="login-dica-senha">Esqueceu sua senha? Confira seu e-mail!</p>

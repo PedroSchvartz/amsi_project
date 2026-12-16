@@ -80,6 +80,11 @@ function Layout() {
 	return (
 		<div className="layout-wrapper">
 
+			{/* Skip link — primeiro Tab pula a navegação e vai ao conteúdo (WCAG 2.4.1) */}
+			<a href="#conteudo" className="skip-link">
+				Pular para o conteúdo
+			</a>
+
 			{/* ── Popup de perfil ── */}
 			{perfilAberto && usuarioLocal && (
 				<PerfilPopup usuario={usuarioLocal} onFechar={() => setPerfilAberto(false)} />
@@ -130,7 +135,10 @@ function Layout() {
 			{/* ════════════════════════════════════════
 			    MENU MOBILE (dropdown)
 			    ════════════════════════════════════════ */}
-			<div className={`layout-menu-mobile ${menuAberto ? 'layout-menu-mobile--aberto' : ''}`}>
+			<nav
+				className={`layout-menu-mobile ${menuAberto ? 'layout-menu-mobile--aberto' : ''}`}
+				aria-label="Menu de navegação"
+			>
 
 				{/* Links de navegação */}
 				{menuLinks.map((link) => (
@@ -197,7 +205,7 @@ function Layout() {
 					<i className="bi bi-box-arrow-right" />
 					Sair
 				</button>
-			</div>
+			</nav>
 
 			{/* ════════════════════════════════════════
 			    MENU HORIZONTAL — DESKTOP
@@ -271,7 +279,7 @@ function Layout() {
 			{/* ════════════════════════════════════════
 			    CONTEÚDO PRINCIPAL
 			    ════════════════════════════════════════ */}
-			<main className="layout-content">
+			<main id="conteudo" tabIndex={-1} className="layout-content">
 				<ErrorBoundary>
 					<Outlet />
 				</ErrorBoundary>

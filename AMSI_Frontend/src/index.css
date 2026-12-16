@@ -46,3 +46,47 @@ body {
   background: #ef4444;
   color: #ffffff;
 }
+
+/* ════════════════════════════════════════
+   ACESSIBILIDADE — pisos globais (WCAG 2.2)
+   ════════════════════════════════════════ */
+
+/* Anel de foco visível só para quem navega por teclado (não aparece no clique de mouse).
+   WCAG 2.4.7 (Foco Visível) / 2.4.11. Vale para qualquer elemento focável do app. */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Skip link — primeiro Tab da página pula a navegação e vai ao conteúdo (WCAG 2.4.1).
+   Fica fora da tela até receber foco. */
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -48px;
+  z-index: 100000;
+  padding: 10px 16px;
+  background: var(--primary);
+  color: #fff;
+  border-radius: 0 0 8px 8px;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+.skip-link:focus {
+  top: 0;
+}
+
+/* Respeita quem pediu menos movimento no SO (WCAG 2.3.3). Corta animações/transições
+   globalmente, sem precisar repetir isso em cada tela. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
