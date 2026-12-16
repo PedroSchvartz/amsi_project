@@ -13,6 +13,14 @@
   Não precisa mexer em código para publicar um novo deploy: basta editar este arquivo.
 -->
 
+## 2026-12-16
+
+### Dashboard abre no mês passado
+Ao entrar no painel, o mês selecionado agora é o mês passado (o mês atual ainda está em andamento). Para o perfil Consulta, o botão do meio ("mês anterior") é o que vem selecionado; o mês atual continua a um toque. A lista "Resultado" acompanha: mostra os lançamentos de Resultado do mês anterior ao selecionado.
+
+### Consulta cai direto no dashboard ao definir a senha
+Quem é do perfil Consulta e define a senha pelo link do e-mail agora vai direto para o dashboard, em vez da página inicial.
+
 ## 2026-11-19
 
 ### Dashboard: período com 3 botões para quem só consulta

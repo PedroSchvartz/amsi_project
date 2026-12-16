@@ -15,7 +15,7 @@ function formatarValor(v) {
 
 // ── Seletor de período (data de pagamento) ──────────────────────────────────
 // A fonte única de verdade é `mes` — um único <input type="month">.
-// `mesParaDia` resolve o mês no 1º/último dia; o padrão de abertura é o mês corrente.
+// `mesParaDia` resolve o mês no 1º/último dia; o padrão de abertura é o mês PASSADO (mês corrente ainda está em andamento).
 function ym(offsetMeses = 0) {
 	const d = new Date();
 	d.setDate(1); // trava no dia 1 antes de deslocar, senão 31→mês seguinte
@@ -23,7 +23,7 @@ function ym(offsetMeses = 0) {
 	return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
-const MES_PADRAO = () => ym(0); // mês-calendário corrente (De = Até)
+const MES_PADRAO = () => ym(-1); // mês-calendário anterior (De = Até)
 
 function mesParaDia(mesAno, fim = false) {
 	if (!mesAno) return undefined;

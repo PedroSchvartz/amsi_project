@@ -57,7 +57,7 @@ describe.each([false, true])('Dashboard (consulta=%s)', (ehConsulta) => {
 		await screen.findByText('3.795,00');
 		const chamada = api.getResumoPorTipo.mock.calls.find(([p]) => p.natureza === 'Resultado')[0];
 		const hoje = new Date();
-		const ant = new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1);
+		const ant = new Date(hoje.getFullYear(), hoje.getMonth() - 2, 1); // mês anterior ao selecionado (padrão = mês passado)
 		expect(chamada.data_pagamento_de).toBe(
 			`${ant.getFullYear()}-${String(ant.getMonth() + 1).padStart(2, '0')}-01`
 		);
@@ -79,12 +79,12 @@ describe('Consulta: seção Período com 3 botões', () => {
 		consulta = true;
 	});
 
-	it('3 botões (2 meses atrás | anterior | atual), atual pressionado', async () => {
+	it('3 botões (2 meses atrás | anterior | atual), mês anterior pressionado (padrão)', async () => {
 		const { container } = render(<Dashboard />);
 		await screen.findByText('Resultado');
 		const botoes = [...container.querySelectorAll('.dash-periodo__mes')];
 		expect(botoes).toHaveLength(3);
-		expect(botoes.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'true']);
+		expect(botoes.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false']);
 		const hoje = new Date();
 		const esperado = [-2, -1, 0].map((o) => {
 			const d = new Date(hoje.getFullYear(), hoje.getMonth() + o, 1);
