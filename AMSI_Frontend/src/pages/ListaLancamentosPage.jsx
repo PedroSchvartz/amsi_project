@@ -125,6 +125,20 @@ const EDITAR_INICIAL = {
 // Tamanho fixo da página na listagem (paginação server-side via skip/limit).
 const POR_PAGINA = 50;
 
+// Ordenação (server-side, junto com a paginação). Padrão = vencimento crescente, a mesma
+// ordem que o backend aplica quando nada é enviado — o indicador da tela nunca mente.
+const ORDEM_PADRAO = { campo: 'vencimento', dir: 'asc' };
+const ROTULO_ORDEM = {
+	nome: 'Nome / Razão Social',
+	tipo_conta: 'Tipo de Conta',
+	natureza: 'Natureza',
+	vencimento: 'Vencimento',
+	pagamento: 'Pagamento',
+	valor: 'Vl. Lançamento',
+	valor_pagamento: 'Vl. Pagamento',
+	status: 'Status'
+};
+
 function ListaLancamentosPage() {
 	const [searchParams] = useSearchParams();
 	const [modalAberto, setModalAberto] = useState(false);
@@ -137,6 +151,8 @@ function ListaLancamentosPage() {
 	const [lancamentos, setLancamentos] = useState([]);
 	const [pagina, setPagina] = useState(1); // página atual (1-based) da listagem
 	const [total, setTotal] = useState(0); // total do conjunto filtrado (X-Total-Count)
+	const [ordem, setOrdem] = useState(ORDEM_PADRAO);
+	const ordemRef = useRef(ORDEM_PADRAO); // buscar() lê daqui: os vários chamadores não precisam repassar
 	const [clifors, setClifors] = useState([]);
 	const [tiposConta, setTiposConta] = useState([]);
 	// Consulta: id_clifor do próprio usuário (trava o filtro). null = ainda não resolvido / não é Consulta.
@@ -205,6 +221,8 @@ function ListaLancamentosPage() {
 			setPopulado(true);
 			setPagina(cache.pagina ?? 1);
 			setTotal(cache.total ?? cache.lancamentos.length);
+			ordemRef.current = cache.ordem ?? ORDEM_PADRAO;
+			setOrdem(ordemRef.current);
 		}
 	}, []);
 
@@ -302,7 +320,9 @@ function ListaLancamentosPage() {
 			const { itens, total: tot } = await getLancamentosPaginado({
 				...filtrosParaParams(fEfetivo),
 				skip,
-				limit: POR_PAGINA
+				limit: POR_PAGINA,
+				ordenar_por: ordemRef.current.campo,
+				ordem: ordemRef.current.dir
 			});
 			// A página pedida pode ter deixado de existir (ex.: excluí a última linha da
 			// última página) → recua para a última página real e refaz a busca.
@@ -316,11 +336,53 @@ function ListaLancamentosPage() {
 			setPagina(pag);
 			setFiltrosAplicados(fEfetivo);
 			setPopulado(true);
-			setCache('lancamentos', { lancamentos: itens, filtros: fEfetivo, pagina: pag, total: tot });
+			setCache('lancamentos', {
+				lancamentos: itens,
+				filtros: fEfetivo,
+				pagina: pag,
+				total: tot,
+				ordem: ordemRef.current
+			});
 		} catch (err) {
 			if (err.message !== 'sessao-expirada')
 				mostrarToast(err.message || 'Erro ao buscar lançamentos', 'erro');
 		}
+	};
+
+	// Duplo clique no cabeçalho: coluna nova → crescente; a mesma coluna → inverte.
+	// Depois de uma pesquisa, refaz a busca na página 1; antes dela, só registra a escolha.
+	const alternarOrdem = (campo) => {
+		const nova =
+			ordemRef.current.campo === campo
+				? { campo, dir: ordemRef.current.dir === 'asc' ? 'desc' : 'asc' }
+				: { campo, dir: 'asc' };
+		ordemRef.current = nova;
+		setOrdem(nova);
+		if (populado) buscar(filtrosAplicados, 1);
+	};
+
+	// <th> ordenável: seta na coluna ativa, aria-sort, duplo clique ou Enter (teclado).
+	const thOrdenavel = (campo, tooltip, conteudo) => {
+		const ativo = ordem.campo === campo;
+		return (
+			<th
+				className={`ll-th-ord${ativo ? ' ll-th-ord--ativo' : ''}`}
+				data-tooltip={`${tooltip} · Duplo clique para ordenar`}
+				tabIndex={0}
+				aria-sort={ativo ? (ordem.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
+				onDoubleClick={() => alternarOrdem(campo)}
+				onKeyDown={(e) => {
+					if (e.key === 'Enter') alternarOrdem(campo);
+				}}
+			>
+				{conteudo}
+				{/* Sempre renderizada (invisível nas inativas) p/ reservar o espaço: a largura da
+				    coluna não pode variar conforme a ordenação. */}
+				<span className="ll-ord-seta" aria-hidden="true" style={{ visibility: ativo ? 'visible' : 'hidden' }}>
+					{ativo && ordem.dir === 'desc' ? '▼' : '▲'}
+				</span>
+			</th>
+		);
 	};
 
 	// Total de páginas do conjunto filtrado (mín. 1).
@@ -1299,7 +1361,14 @@ function ListaLancamentosPage() {
 				{/* TABELA */}
 				<div className="ll-card">
 					<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-						<h4 style={{ margin: 0 }}>TRANSAÇÕES ({total})</h4>
+						<div>
+							<h4 style={{ margin: 0 }}>TRANSAÇÕES ({total})</h4>
+							<p className="ll-ordem-legenda">
+								Ordenado por <strong>{ROTULO_ORDEM[ordem.campo]}</strong> (
+								{ordem.dir === 'asc' ? 'crescente ▲' : 'decrescente ▼'}) · dê dois cliques no
+								cabeçalho de uma coluna para ordenar; dois cliques de novo inverte.
+							</p>
+						</div>
 						{hasPerfilMinimo('Operador') && (
 							<button
 								type="button"
@@ -1345,29 +1414,30 @@ function ListaLancamentosPage() {
 						<table className={`ll-table${isConsulta() ? ' ll-table--consulta' : ''}`}>
 							<thead>
 								<tr>
-									{!isConsulta() && (
-										<th data-tooltip="Nome do cliente ou razão social do fornecedor">
-											Nome / Razão Social
-										</th>
+									{!isConsulta() &&
+										thOrdenavel('nome', 'Nome do cliente ou razão social do fornecedor', 'Nome / Razão Social')}
+									{thOrdenavel('tipo_conta', 'Categoria do lançamento', 'Tipo de Conta')}
+									{!isConsulta() &&
+										thOrdenavel('natureza', 'Crédito (entrada) ou Débito (saída)', 'Natureza')}
+									{thOrdenavel('vencimento', 'Data limite para pagamento', 'Vencimento')}
+									{thOrdenavel('pagamento', 'Data em que o pagamento foi efetivado', 'Pagamento')}
+									{thOrdenavel('valor', 'Valor original registrado no lançamento', 'Vl. Lançamento')}
+									{!isConsulta() &&
+										thOrdenavel(
+											'valor_pagamento',
+											'Total efetivamente pago: valor pago + multa + juros',
+											'Vl. Pagamento'
+										)}
+									{thOrdenavel(
+										'status',
+										'Situação do lançamento: Pago, Em análise, Em aberto ou Vencido',
+										<>
+											<span className="ll-th-longo">Status</span>
+											<span className="ll-th-curto">S</span>
+										</>
 									)}
-									<th data-tooltip="Categoria do lançamento">Tipo de Conta</th>
 									{!isConsulta() && (
-										<th data-tooltip="Crédito (entrada) ou Débito (saída)">Natureza</th>
-									)}
-									<th data-tooltip="Data limite para pagamento">Vencimento</th>
-									<th data-tooltip="Data em que o pagamento foi efetivado">Pagamento</th>
-									<th data-tooltip="Valor original registrado no lançamento">Vl. Lançamento</th>
-									{!isConsulta() && (
-										<th data-tooltip="Total efetivamente pago: valor pago + multa + juros">
-											Vl. Pagamento
-										</th>
-									)}
-									<th data-tooltip="Situação do lançamento: Pago, Em análise, Em aberto ou Vencido">
-										<span className="ll-th-longo">Status</span>
-										<span className="ll-th-curto">S</span>
-									</th>
-									{!isConsulta() && (
-										<th data-tooltip="Ações disponíveis: editar, comprovante, efetivar">Ações</th>
+										<th className="ll-th-acoes" data-tooltip="Ações disponíveis: editar, comprovante, efetivar">Ações</th>
 									)}
 								</tr>
 							</thead>

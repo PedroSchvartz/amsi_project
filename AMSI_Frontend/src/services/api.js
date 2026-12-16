@@ -616,6 +616,8 @@ function montarParamsLancamentos(filtros = {}) {
 	if (filtros.lote_clifor != null) params.append('lote_clifor', filtros.lote_clifor);
 	if (filtros.skip != null) params.append('skip', filtros.skip);
 	if (filtros.limit != null) params.append('limit', filtros.limit);
+	if (filtros.ordenar_por) params.append('ordenar_por', filtros.ordenar_por);
+	if (filtros.ordem) params.append('ordem', filtros.ordem);
 	return params.toString() ? `?${params.toString()}` : '';
 }
 

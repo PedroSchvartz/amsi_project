@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Response
 from sqlalchemy.orm import Session, joinedload
-from sqlalchemy import func, or_, and_
+from sqlalchemy import func, or_, and_, case, cast, String
 from database import get_db, SessionLocal
 from models.lancamento import Lancamento
 from models.usuario import Usuario, AcessoEnum
@@ -249,6 +249,8 @@ def _query_lancamentos_filtrada(
     lote: Optional[int] = None,
     lote_clifor: Optional[str] = None,
     status_modo: str = "inclusivo",
+    ordenar_por: str = "vencimento",
+    ordem: str = "asc",
 ):
     """Monta a query filtrada da listagem. Compartilhada entre GET / (JSON) e a
     exportação em .xlsx — assim os dois nunca divergem nos filtros aplicados.
@@ -338,7 +340,52 @@ def _query_lancamentos_filtrada(
     if lote_clifor is not None:
         query = query.filter(ClienteFornecedor.lote == lote_clifor)
 
-    return query.order_by(Lancamento.data_vencimento, ClienteFornecedor.nome)
+    return _aplicar_ordenacao(query, ordenar_por, ordem)
+
+
+# Colunas ordenáveis da listagem (chave = o que o front envia em `ordenar_por`).
+# Lista fixa: nada vindo da querystring vira SQL. O padrão (vencimento asc) é a ordem
+# histórica da tela — não mudar sem decisão registrada.
+def _colunas_ordenaveis():
+    hoje = date.today()
+    return {
+        "nome": ClienteFornecedor.nome,
+        "tipo_conta": tipo_conta.descricao_conta,
+        "natureza": cast(Lancamento.natureza_lancamento, String),
+        "vencimento": Lancamento.data_vencimento,
+        "pagamento": Lancamento.data_pagamento,
+        "valor": Lancamento.valor,
+        # Mesmo total que a tela mostra (valor pago + multa + juros); NULL se não pago.
+        "valor_pagamento": Lancamento.valor_pago
+        + func.coalesce(Lancamento.multa, 0) + func.coalesce(Lancamento.juros, 0),
+        # Espelha Lancamento.situacao, em ordem de ciclo de vida:
+        # Aberto < Vencido < Em análise < Pago < Abonado < Estorno.
+        "status": case(
+            (Lancamento.estorno == True, 6),
+            (Lancamento.data_abono != None, 5),
+            (Lancamento.data_aprovacao != None, 4),
+            (Lancamento.data_efetivacao != None, 3),
+            (Lancamento.data_vencimento < hoje, 2),
+            else_=1,
+        ),
+    }
+
+
+def _aplicar_ordenacao(query, ordenar_por: str, ordem: str):
+    colunas = _colunas_ordenaveis()
+    if ordenar_por not in colunas:
+        raise HTTPException(status_code=400, detail="Coluna de ordenação inválida")
+    if ordem not in ("asc", "desc"):
+        raise HTTPException(status_code=400, detail="Ordem inválida (use asc ou desc)")
+    if ordenar_por == "tipo_conta":
+        query = query.join(tipo_conta, Lancamento.id_tipo_conta_fk == tipo_conta.id_tipo_conta)
+    chave = colunas[ordenar_por]
+    chave = chave.desc().nulls_last() if ordem == "desc" else chave.asc().nulls_last()
+    # Desempate fixo: a paginação (skip/limit) exige ordem total, senão linhas
+    # repetem/somem entre páginas.
+    return query.order_by(
+        chave, Lancamento.data_vencimento, ClienteFornecedor.nome, Lancamento.id_lancamento
+    )
 
 
 @router.get("/", response_model=List[LancamentoResponse])
@@ -368,6 +415,8 @@ def listar_lancamentos(
     status_modo: str = "inclusivo",
     skip: int = 0,
     limit: Optional[int] = None,
+    ordenar_por: str = "vencimento",
+    ordem: str = "asc",
     db: Session = Depends(get_db),
     current_user: Usuario = Depends(get_current_user)
 ):
@@ -397,6 +446,7 @@ def listar_lancamentos(
         estorno=estorno, valor_minimo=valor_minimo, valor_maximo=valor_maximo, lote=lote,
         lote_clifor=lote_clifor,
         status_modo=status_modo,
+        ordenar_por=ordenar_por, ordem=ordem,
     )
     response.headers["X-Total-Count"] = str(query.count())
     query = query.offset(skip)

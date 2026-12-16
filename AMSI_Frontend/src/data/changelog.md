@@ -15,6 +15,9 @@
 
 ## 2026-12-16
 
+### Lista de lançamentos: ordenar pela coluna
+A tabela agora mostra de forma clara como está ordenada: a coluna ativa tem uma seta (▲ crescente, ▼ decrescente) e uma frase acima da tabela diz "Ordenado por ...". A ordem padrão continua sendo Vencimento, do mais antigo para o mais novo. Para mudar, dê dois cliques no cabeçalho da coluna (ou Enter, se estiver usando o teclado); dois cliques de novo na coluna que já está ordenando inverte a ordem. A ordenação vale para todas as páginas da lista, não só a que está na tela, e todas as colunas (menos "Ações") podem ser usadas.
+
 ### Dashboard abre no mês passado
 Ao entrar no painel, o mês selecionado agora é o mês passado (o mês atual ainda está em andamento). Para o perfil Consulta, o botão do meio ("mês anterior") é o que vem selecionado; o mês atual continua a um toque. A lista "Resultado" acompanha: mostra os lançamentos de Resultado do mês anterior ao selecionado.
 

@@ -1084,3 +1084,28 @@
 	outline: 2px solid var(--primary);
 	outline-offset: 2px;
 }
+
+/* ── Ordenação por duplo clique no cabeçalho ── */
+.ll-table th.ll-th-ord {
+	cursor: pointer;
+	user-select: none;
+}
+.ll-table th.ll-th-ord:hover {
+	text-decoration: underline;
+}
+.ll-ord-seta {
+	/* Colada à última palavra (sem espaço): no celular o th quebra linha e a seta
+	   sozinha numa linha própria deformava o cabeçalho. */
+	font-size: 0.8em;
+	margin-left: 3px;
+}
+.ll-ordem-legenda {
+	margin: 4px 0 0;
+	font-size: 0.78rem;
+	color: var(--text-muted, inherit);
+}
+
+/* Ações: a largura vinha do nº de botões das linhas da página (mudava ao ordenar). */
+.ll-table th.ll-th-acoes {
+	min-width: 90px;
+}

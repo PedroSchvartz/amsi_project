@@ -2890,3 +2890,45 @@ def test_exportar_abonado_xlsx(client, headers_admin, lancamento):
     assert minha["Status"] == "Abonado"
     assert minha["Abonado por"]
     assert minha["Data de Abono"]
+
+
+# ── Ordenação da listagem (ordenar_por / ordem) ─────────────────────────────
+
+COLUNAS_ORDENAVEIS = ["nome", "tipo_conta", "natureza", "vencimento", "pagamento",
+                      "valor", "valor_pagamento", "status"]
+
+
+def test_ordenacao_padrao_e_vencimento_crescente(client, headers_admin, lancamento, lancamento_vencido):
+    # Padrão histórico da tela: vencimento asc (2020 antes de 2026).
+    r = client.get("/lancamento/", headers=headers_admin)
+    ids = [l["id_lancamento"] for l in r.json()]
+    assert ids.index(lancamento_vencido["id_lancamento"]) < ids.index(lancamento["id_lancamento"])
+
+
+def test_ordenacao_vencimento_decrescente_inverte(client, headers_admin, lancamento, lancamento_vencido):
+    r = client.get("/lancamento/?ordenar_por=vencimento&ordem=desc", headers=headers_admin)
+    ids = [l["id_lancamento"] for l in r.json()]
+    assert ids.index(lancamento["id_lancamento"]) < ids.index(lancamento_vencido["id_lancamento"])
+
+
+def test_ordenacao_por_valor(client, headers_admin, lancamento, lancamento_vencido):
+    # 100,00 (vencido) < 250,00
+    r = client.get("/lancamento/?ordenar_por=valor&ordem=asc", headers=headers_admin)
+    ids = [l["id_lancamento"] for l in r.json()]
+    assert ids.index(lancamento_vencido["id_lancamento"]) < ids.index(lancamento["id_lancamento"])
+
+
+@pytest.mark.parametrize("coluna", COLUNAS_ORDENAVEIS)
+@pytest.mark.parametrize("ordem", ["asc", "desc"])
+def test_ordenacao_aceita_todas_as_colunas(client, headers_admin, lancamento, coluna, ordem):
+    r = client.get(f"/lancamento/?ordenar_por={coluna}&ordem={ordem}&limit=10", headers=headers_admin)
+    assert r.status_code == 200
+    assert r.headers["X-Total-Count"] == str(len(client.get("/lancamento/", headers=headers_admin).json()))
+
+
+def test_ordenacao_coluna_invalida_400(client, headers_admin):
+    assert client.get("/lancamento/?ordenar_por=senha", headers=headers_admin).status_code == 400
+
+
+def test_ordenacao_ordem_invalida_400(client, headers_admin):
+    assert client.get("/lancamento/?ordem=sideways", headers=headers_admin).status_code == 400

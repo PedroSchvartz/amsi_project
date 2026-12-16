@@ -139,7 +139,7 @@ describe('ListaLancamentosPage — perfil Consulta', () => {
 		render(<ListaLancamentosPage />);
 		await waitFor(() => expect(api.getLancamentosPaginado).toHaveBeenCalled());
 
-		const cabecalhos = () => screen.getAllByRole('columnheader').map((th) => th.textContent.trim());
+		const cabecalhos = () => screen.getAllByRole('columnheader').map((th) => th.textContent.replace(/[▲▼]/g, '').trim()); // sem a seta de ordenação (reserva de espaço)
 		await waitFor(() => expect(cabecalhos()).toContain('Tipo de Conta'));
 
 		const heads = cabecalhos();
