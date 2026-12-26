@@ -51,9 +51,8 @@ function Login() {
 			}
 
 			// Login direto: todos os perfis caem no dashboard (sem troca de senha forçada
-			// nem cadastro de e-mail obrigatório). Deep links via ?redirect= são respeitados.
-			const redirect = searchParams.get('redirect');
-			navigate(redirect ?? '/dashboard');
+			// nem cadastro de e-mail obrigatório). Sempre o dashboard: nem o ?redirect= desvia.
+			navigate('/dashboard');
 		} catch (err) {
 			setErro(err.message || 'Erro ao fazer login');
 			// Só falha de credencial (401) conta para a dica; 403 (bloqueado/suspenso) não incrementa.

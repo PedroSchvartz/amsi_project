@@ -13,6 +13,11 @@
   Não precisa mexer em código para publicar um novo deploy: basta editar este arquivo.
 -->
 
+## 2026-12-17
+
+### Depois do login, sempre o Dashboard
+Todos os perfis agora caem direto no Dashboard ao entrar, inclusive logo depois de definir a senha pelo link do e-mail (antes só o Consulta ia para lá; os demais iam para a Home). Links com destino específico também deixam de desviar o login para outra tela.
+
 ## 2026-12-16
 
 ### Lista de lançamentos: ordenar pela coluna

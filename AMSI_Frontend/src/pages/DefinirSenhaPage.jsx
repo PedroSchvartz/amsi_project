@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { validarTokenSenha, definirSenha, getUser } from '../services/api';
-import { isConsulta } from '../services/auth';
 import '../styles/login.css'; /* reutiliza o CSS do login — mesma estrutura visual */
 
 /*
@@ -10,7 +9,7 @@ import '../styles/login.css'; /* reutiliza o CSS do login — mesma estrutura vi
   O token chega no FRAGMENT da URL (#token=...), nunca na query string, e por
   isso é lido de window.location.hash — useSearchParams só enxerga o "?".
   Rota pública (sem sessão): após definir a senha, o backend já devolve a sessão
-  e fazemos o auto-login, indo para /home (perfil Consulta: /dashboard). Tema verde (padrão do login).
+  e fazemos o auto-login, indo para /dashboard (todos os perfis). Tema verde (padrão do login).
 */
 
 // Extrai o token do fragment (#token=XXXX). Fora do componente: não depende de estado.
@@ -94,7 +93,7 @@ function DefinirSenhaPage() {
 			} catch {
 				// Sessão já está válida; falha ao buscar o perfil não impede o acesso.
 			}
-			navigate(isConsulta() ? '/dashboard' : '/home'); // Consulta cai direto no dashboard
+			navigate('/dashboard');
 		} catch (err) {
 			// Token expirado/consumido entre a validação e o submit → volta para o estado inválido.
 			const msg = err.message || 'Não foi possível definir a senha.';
