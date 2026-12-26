@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { getLancamentosResumo, getResumoPorTipo, getClifors } from '../services/api';
+import { getLancamentosResumo, getResumoPorTipo, getClifors, getMesStatus } from '../services/api';
 import { isConsulta } from '../services/auth';
 import { getCache, setCache } from '../services/cache';
 import '../styles/dashboard.css';
@@ -264,6 +264,7 @@ function Dashboard() {
 	const [porTipoResultado, setPorTipoResultado] = useState([]); // lançamentos Resultado do mês anterior
 	const [mesResultado, setMesResultado] = useState(mesAnterior(MES_PADRAO()));
 	const [inadimplentes, setInadimplentes] = useState([]);
+	const [mesStatus, setMesStatus] = useState(null); // { status, definido } do mês pesquisado; null = indisponível
 	const [carregando, setCarregando] = useState(false);
 	const [erro, setErro] = useState('');
 	const [populado, setPopulado] = useState(false); // true após a 1ª busca
@@ -285,13 +286,15 @@ function Dashboard() {
 				: getResumoPorTipo({ ...params, estorno: true });
 			// Resultado: lançamentos de natureza Resultado do mês ANTERIOR ao selecionado.
 			const paramsAnterior = computarParams(mesAnterior(meta.mes));
-			const [res, despesas, receitas, clifors, estornos, resultados] = await Promise.all([
+			const [res, despesas, receitas, clifors, estornos, resultados, statusMes] = await Promise.all([
 				getLancamentosResumo(params),
 				getResumoPorTipo({ ...params, natureza: 'Debito' }),
 				getResumoPorTipo({ ...params, natureza: 'Credito' }),
 				getClifors({ inadimplente: true }),
 				buscaEstorno,
-				getResumoPorTipo({ ...paramsAnterior, natureza: 'Resultado' })
+				getResumoPorTipo({ ...paramsAnterior, natureza: 'Resultado' }),
+				// A tag é informativa: se falhar, o dashboard segue sem ela.
+				getMesStatus(meta.mes).catch(() => null)
 			]);
 			setResumo(res);
 			setPorTipoDespesa(despesas);
@@ -300,6 +303,7 @@ function Dashboard() {
 			setPorTipoResultado(resultados);
 			setMesResultado(mesAnterior(meta.mes));
 			setInadimplentes(clifors);
+			setMesStatus(statusMes);
 			setPopulado(true);
 			setCache('dashboard', {
 				resumo: res,
@@ -308,6 +312,7 @@ function Dashboard() {
 				porTipoEstorno: estornos,
 				porTipoResultado: resultados,
 				inadimplentes: clifors,
+				mesStatus: statusMes,
 				...meta
 			});
 		} catch (err) {
@@ -332,6 +337,7 @@ function Dashboard() {
 			setPorTipoResultado(cache.porTipoResultado || []);
 			setMesResultado(mesAnterior(cache.mes));
 			setInadimplentes(cache.inadimplentes);
+			setMesStatus(cache.mesStatus ?? null);
 			setAplicado(cache.aplicado);
 			setMes(cache.mes);
 			setPendente(false);
@@ -477,6 +483,15 @@ function Dashboard() {
 							<span className="dash-bloco__faixa">
 								<i className="bi bi-calendar3" /> {faixaTexto(aplicado.data_pagamento_de, aplicado.data_pagamento_ate)}
 							</span>
+							{mesStatus && (
+								<span
+									className={`dash-mes-tag dash-mes-tag--${mesStatus.status === 'fechado' ? 'fechado' : 'analise'}`}
+									title={mesStatus.definido ? undefined : 'Status ainda não cadastrado em Parâmetros'}
+								>
+									<i className={`bi ${mesStatus.status === 'fechado' ? 'bi-lock-fill' : 'bi-hourglass-split'}`} />
+									Mês {mesStatus.status === 'fechado' ? 'fechado' : 'em análise'}
+								</span>
+							)}
 						</div>
 						<div className="dash-kpi-grid dash-kpi-grid--trio">
 							<KpiCard

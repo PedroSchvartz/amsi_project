@@ -48,6 +48,27 @@ body {
 }
 
 /* ════════════════════════════════════════
+   CONTROLES DE FORMULÁRIO — base global
+   Todo input/select/textarea já nasce com a aparência do sistema (tema via var()).
+   Tela nova NÃO estiliza controle na mão: só define largura/layout. :where() zera a
+   especificidade, então qualquer classe ou style inline existente continua mandando
+   (inclusive .form-control do Bootstrap). Checkbox/radio/range/file/color ficam nativos.
+   ════════════════════════════════════════ */
+:where(
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='hidden']),
+    select,
+    textarea
+  ) {
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--input-bg);
+  color: var(--text);
+  font: inherit;
+}
+
+/* ════════════════════════════════════════
    ACESSIBILIDADE — pisos globais (WCAG 2.2)
    ════════════════════════════════════════ */
 

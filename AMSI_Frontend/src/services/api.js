@@ -914,6 +914,45 @@ export const deleteParametrizacao = async (id_parametrizacao) => {
 };
 
 // ======================
+// 🗓️ STATUS DO MÊS
+// ======================
+
+// competencia = "AAAA-MM". Qualquer perfil lê. Resposta: { competencia, status: 'fechado'|'em_analise',
+// definido, atualizado_em }; mês sem cadastro volta { status: 'em_analise', definido: false }.
+export const getMesStatus = async (competencia) => {
+	const response = await fetchComLoading(`${BASE_URL}/mes-status/${competencia}`, {
+		method: 'GET',
+		headers: authHeaders()
+	});
+	return handleResponse(response);
+};
+
+// Só Admin: meses com status cadastrado (mais recente primeiro).
+export const getMesesStatus = async () => {
+	const response = await fetchComLoading(`${BASE_URL}/mes-status/`, { method: 'GET', headers: authHeaders() });
+	return handleResponse(response);
+};
+
+// Só Admin: upsert. status = 'fechado' | 'em_analise'.
+export const setMesStatus = async (competencia, status) => {
+	const response = await fetchComLoading(`${BASE_URL}/mes-status/${competencia}`, {
+		method: 'PUT',
+		headers: authHeaders(),
+		body: JSON.stringify({ status })
+	});
+	return handleResponse(response);
+};
+
+// Só Admin: remove o cadastro (mês volta a "Em análise").
+export const deleteMesStatus = async (competencia) => {
+	const response = await fetchComLoading(`${BASE_URL}/mes-status/${competencia}`, {
+		method: 'DELETE',
+		headers: authHeaders()
+	});
+	return handleResponse(response);
+};
+
+// ======================
 // 📋 LOGIN / SESSÕES
 // ======================
 

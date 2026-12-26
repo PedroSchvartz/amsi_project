@@ -25,6 +25,7 @@ _ENTIDADE_MAP = {
     "login":               "login",
     "auth":                "auth",
     "log-atividade":       "log_atividade",
+    "mes-status":          "mes_status",
 }
 
 

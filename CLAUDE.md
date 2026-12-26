@@ -50,6 +50,12 @@ Estes arquivos mandam mais que este resumo:
 - Componentes/Pages em PascalCase (Pages com sufixo `Page`); services camelCase agrupados
   em `services/api.js`; variáveis de domínio em português.
 - Notificações: `ToastStack` + `useToast`. Confirmações: `ModalConfirm`.
+- **Controles de formulário não se estilizam na mão.** `input`/`select`/`textarea` já vêm
+  estilizados pela base global em `src/index.css` (via `var()`); a tela só define largura e
+  layout. Não copie `style={{ border, background… }}` de outra tela nem crie CSS global de
+  `input` em arquivo de página (hoje `clientRegister.css` tem um, com cor fixa — dívida).
+- **Tela com formulário só está "pronta" após comparar no navegador com uma tela vizinha**
+  (ex.: Parametrizar Lançamentos): rótulos, campos e botões têm que parecer da mesma família.
 
 ## Como escrever código aqui
 

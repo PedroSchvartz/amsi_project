@@ -20,6 +20,7 @@ import { setSessaoExpiradaCallback } from './services/api';
 import Dashboard from './pages/dashboard';
 import TipoContaPage from './pages/TipoContaPage';
 import ParametrizacoesPage from './pages/ParametrizacoesPage';
+import MesStatusPage from './pages/MesStatusPage';
 import NotFoundPage from './pages/NotFoundPage';
 import DemoRegistroPage from './pages/DemoRegistroPage';
 import BacklogPage from './pages/BacklogPage';
@@ -333,6 +334,15 @@ function App() {
 							element={
 								<PrivateRoute adminOnly>
 									<ParametrizacoesPage />
+								</PrivateRoute>
+							}
+						/>
+
+						<Route
+							path="/mes-status"
+							element={
+								<PrivateRoute adminOnly>
+									<MesStatusPage />
 								</PrivateRoute>
 							}
 						/>

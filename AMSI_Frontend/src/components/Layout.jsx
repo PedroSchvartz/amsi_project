@@ -68,7 +68,7 @@ function Layout() {
 	const usuarioLocal = JSON.parse(localStorage.getItem('user') || 'null');
 	const nomeUsuario = usuarioLocal?.nome || 'Usuário';
 	const isActive = (path) => location.pathname === path;
-	const paramAtivo = isActive('/tipo_conta') || isActive('/parametrizacoes');
+	const paramAtivo = isActive('/tipo_conta') || isActive('/parametrizacoes') || isActive('/mes-status');
 
 	const menuLinks = [
 		(admin || operador || consulta) && { to: '/dashboard', label: 'Dashboard', icon: 'bi-speedometer2' },
@@ -176,6 +176,14 @@ function Layout() {
 							<i className="bi bi-sliders2" />
 							Parametrizar Lançamentos
 						</Link>
+						<Link
+							to="/mes-status"
+							className={`layout-menu-mobile__item layout-menu-mobile__subitem ${isActive('/mes-status') ? 'layout-menu-mobile__item--active' : ''}`}
+							onClick={() => setMenuAberto(false)}
+						>
+							<i className="bi bi-calendar-check" />
+							Status do Mês
+						</Link>
 					</>
 				)}
 
@@ -254,6 +262,14 @@ function Layout() {
 									>
 										<i className="bi bi-sliders2" />
 										Parametrizar Lançamentos
+									</Link>
+									<Link
+										to="/mes-status"
+										className={`layout-param__item ${isActive('/mes-status') ? 'layout-param__item--active' : ''}`}
+										onClick={() => setParamAberto(false)}
+									>
+										<i className="bi bi-calendar-check" />
+										Status do Mês
 									</Link>
 								</div>
 							)}

@@ -670,3 +670,27 @@
 		font-size: 0.55rem;
 	}
 }
+
+/* Tag do status do mês (fechado / em análise) — cores reaproveitam os badges de situação. */
+.dash-mes-tag {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 12px;
+	border-radius: 999px;
+	font-size: 0.78rem;
+	font-weight: 600;
+	border: 1px solid;
+}
+
+.dash-mes-tag--fechado {
+	background: var(--badge-pago-bg);
+	color: var(--badge-pago-fg);
+	border-color: var(--badge-pago-border);
+}
+
+.dash-mes-tag--analise {
+	background: var(--badge-analise-bg);
+	color: var(--badge-analise-fg);
+	border-color: var(--badge-analise-border);
+}

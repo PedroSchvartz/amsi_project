@@ -10,7 +10,8 @@ import * as api from '../services/api.js';
 vi.mock('../services/api.js', () => ({
 	getLancamentosResumo: vi.fn(),
 	getResumoPorTipo: vi.fn(),
-	getClifors: vi.fn(() => Promise.resolve([]))
+	getClifors: vi.fn(() => Promise.resolve([])),
+	getMesStatus: vi.fn()
 }));
 
 let consulta = false;
@@ -36,6 +37,40 @@ function prepararApi() {
 beforeEach(() => {
 	vi.clearAllMocks();
 	prepararApi();
+	api.getMesStatus.mockResolvedValue({ status: 'em_analise', definido: false });
+});
+
+describe('Tag do status do mês', () => {
+	beforeEach(() => {
+		consulta = false;
+	});
+
+	it('mês fechado mostra a tag "Mês fechado" na linha acima dos KPIs', async () => {
+		api.getMesStatus.mockResolvedValue({ status: 'fechado', definido: true });
+		const { container } = render(<Dashboard />);
+		const tag = await screen.findByText('Mês fechado');
+		expect(tag.className).toContain('dash-mes-tag--fechado');
+		expect(container.querySelector('.dash-bloco__head').contains(tag)).toBe(true);
+	});
+
+	it('mês sem cadastro mostra "Mês em análise"', async () => {
+		const { container } = render(<Dashboard />);
+		await screen.findByText('Mês em análise');
+		expect(container.querySelector('.dash-mes-tag--analise')).not.toBeNull();
+	});
+
+	it('pede o status do mês pesquisado (AAAA-MM)', async () => {
+		render(<Dashboard />);
+		await screen.findByText('Mês em análise');
+		expect(api.getMesStatus.mock.calls[0][0]).toMatch(/^\d{4}-\d{2}$/);
+	});
+
+	it('se a consulta do status falhar, o dashboard carrega sem a tag', async () => {
+		api.getMesStatus.mockRejectedValue(new Error('falhou'));
+		const { container } = render(<Dashboard />);
+		await screen.findByText('Resultado');
+		expect(container.querySelector('.dash-mes-tag')).toBeNull();
+	});
 });
 
 describe.each([false, true])('Dashboard (consulta=%s)', (ehConsulta) => {

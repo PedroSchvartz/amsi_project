@@ -393,3 +393,20 @@ CREATE TABLE parametrizacao_clifor (
 );
 
 CREATE INDEX idx_parametrizacao_clifor_clifor ON parametrizacao_clifor(id_CliFor_FK);
+
+
+-- ================================================
+-- MES_STATUS — situacao informativa do mes (fechado / em analise)
+-- Cadastrada pelo Admin em Parametros; o dashboard mostra como tag acima dos KPIs.
+-- So informativo: NAO bloqueia criar/editar/efetivar lancamento do mes.
+-- Mes sem registro e tratado como 'em_analise' pela API (nao ha linha).
+-- ================================================
+
+CREATE TABLE mes_status (
+    competencia   DATE PRIMARY KEY,            -- sempre dia 1 do mes
+    status        VARCHAR(20) NOT NULL,        -- 'fechado' | 'em_analise'
+    atualizado_em TIMESTAMP NOT NULL DEFAULT NOW(),
+    id_usuario_fk BIGINT DEFAULT NULL,         -- quem definiu por ultimo
+    CHECK (status IN ('fechado', 'em_analise')),
+    FOREIGN KEY (id_usuario_fk) REFERENCES usuario(id_usuario) ON DELETE SET NULL
+);
