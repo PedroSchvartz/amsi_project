@@ -71,7 +71,6 @@ function MesStatusPage() {
 	const cardStyle = { background: 'var(--bg-card)', borderRadius: 12, border: '1px solid var(--border)' };
 	// Mesmo rótulo das demais telas de formulário (ex.: ParametrizacaoEditModal).
 	const rotuloStyle = { display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-muted)' };
-	const thStyle = (align) => ({ padding: '10px 14px', textAlign: align, color: 'var(--text-muted)', fontWeight: 600, background: 'var(--input-bg)' });
 
 	return (
 		<div style={{ maxWidth: 720, margin: '0 auto', padding: '24px 16px' }}>
@@ -123,42 +122,34 @@ function MesStatusPage() {
 			) : lista.length === 0 ? (
 				<p style={{ color: 'var(--text-muted)' }}>Nenhum mês cadastrado.</p>
 			) : (
-				<div style={{ ...cardStyle, overflow: 'auto', maxHeight: '55vh' }}>
-					<table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
-						<thead>
-							<tr style={{ borderBottom: '1px solid var(--border)' }}>
-								<th style={thStyle('left')}>Mês</th>
-								<th style={thStyle('left')}>Status</th>
-								<th style={thStyle('center')}>Ações</th>
-							</tr>
-						</thead>
-						<tbody>
-							{lista.map((m, i) => (
-								<tr key={m.competencia} style={{ borderBottom: i < lista.length - 1 ? '1px solid var(--border)' : 'none' }}>
-									<td style={{ padding: '10px 14px', fontWeight: 500 }}>{rotuloMes(m.competencia)}</td>
-									<td style={{ padding: '10px 14px' }}>{ROTULO[m.status]}</td>
-									<td style={{ padding: '10px 14px', textAlign: 'center' }}>
-										<div style={{ display: 'flex', gap: 6, justifyContent: 'center' }}>
-											<button
-												onClick={() => salvar(comp(m.competencia), m.status === 'fechado' ? 'em_analise' : 'fechado')}
-												style={{ padding: '4px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'transparent', color: 'var(--text)', cursor: 'pointer', fontSize: '0.8rem' }}
-											>
-												{m.status === 'fechado' ? 'Reabrir (em análise)' : 'Fechar mês'}
-											</button>
-											<button
-												onClick={() => setConfirmarRemover(m)}
-												aria-label={`Remover ${rotuloMes(m.competencia)}`}
-												style={{ padding: '4px 10px', borderRadius: 6, border: '1px solid var(--danger)', background: 'transparent', color: 'var(--danger)', cursor: 'pointer', fontSize: '0.8rem' }}
-											>
-												<i className="bi bi-trash"></i>
-											</button>
-										</div>
-									</td>
-								</tr>
-							))}
-						</tbody>
-					</table>
-				</div>
+					<ul style={{ ...cardStyle, listStyle: 'none', margin: 0, padding: 0, maxHeight: '55vh', overflowY: 'auto' }}>
+						{lista.map((m, i) => (
+							<li
+								key={m.competencia}
+								style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, padding: '12px 14px', borderBottom: i < lista.length - 1 ? '1px solid var(--border)' : 'none' }}
+							>
+								<div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+									<span style={{ fontWeight: 600 }}>{rotuloMes(m.competencia)}</span>
+									<span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{ROTULO[m.status]}</span>
+								</div>
+								<div style={{ display: 'flex', gap: 6 }}>
+									<button
+										onClick={() => salvar(comp(m.competencia), m.status === 'fechado' ? 'em_analise' : 'fechado')}
+										style={{ padding: '6px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'transparent', color: 'var(--text)', cursor: 'pointer', fontSize: '0.8rem' }}
+									>
+										{m.status === 'fechado' ? 'Reabrir (em análise)' : 'Fechar mês'}
+									</button>
+									<button
+										onClick={() => setConfirmarRemover(m)}
+										aria-label={`Remover ${rotuloMes(m.competencia)}`}
+										style={{ padding: '6px 12px', borderRadius: 6, border: '1px solid var(--danger)', background: 'transparent', color: 'var(--danger)', cursor: 'pointer', fontSize: '0.8rem' }}
+									>
+										<i className="bi bi-trash"></i>
+									</button>
+								</div>
+							</li>
+						))}
+					</ul>
 			)}
 		</div>
 	);

@@ -26,8 +26,8 @@ describe('MesStatusPage', () => {
 		render(<MesStatusPage />);
 		await screen.findByText('Novembro/2026');
 		expect(screen.getByText('Outubro/2026')).toBeTruthy();
-		expect(screen.getByText('Fechado', { selector: 'td' })).toBeTruthy();
-		expect(screen.getByText('Em análise', { selector: 'td' })).toBeTruthy();
+		expect(screen.getByText('Fechado', { selector: 'span' })).toBeTruthy();
+		expect(screen.getByText('Em análise', { selector: 'span' })).toBeTruthy();
 	});
 
 	it('salvar envia a competência AAAA-MM e o status escolhido', async () => {

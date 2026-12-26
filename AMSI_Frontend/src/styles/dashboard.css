@@ -162,8 +162,8 @@
 
 .dash-bloco__head {
 	display: flex;
-	align-items: baseline;
-	justify-content: space-between;
+	align-items: center;
+	justify-content: flex-start;
 	gap: 12px;
 	flex-wrap: wrap;
 }

@@ -439,7 +439,6 @@ function Dashboard() {
 				</div>
 			) : (
 			<div className="dash-periodo">
-				<span className="dash-periodo__label">Mês de referência (data de pagamento)</span>
 				<div className="dash-periodo__livre">
 					<input
 						type="month"
