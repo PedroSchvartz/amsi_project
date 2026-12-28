@@ -111,7 +111,7 @@ function MesStatusPage() {
 				</div>
 				<button
 					type="submit"
-					style={{ padding: '8px 18px', borderRadius: 8, border: 'none', background: 'var(--primary)', color: '#fff', fontWeight: 600, fontSize: '0.875rem', cursor: 'pointer' }}
+					style={{ padding: '8px 18px', borderRadius: 8, border: 'none', background: 'var(--primary)', color: 'var(--bg-card)', fontWeight: 600, fontSize: '0.875rem', cursor: 'pointer' }}
 				>
 					Salvar
 				</button>
@@ -135,14 +135,14 @@ function MesStatusPage() {
 								<div style={{ display: 'flex', gap: 6 }}>
 									<button
 										onClick={() => salvar(comp(m.competencia), m.status === 'fechado' ? 'em_analise' : 'fechado')}
-										style={{ padding: '6px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'transparent', color: 'var(--text)', cursor: 'pointer', fontSize: '0.8rem' }}
+										style={{ padding: '6px 12px', borderRadius: 6, border: '1px solid var(--border-control)', background: 'transparent', color: 'var(--text)', cursor: 'pointer', fontSize: '0.8rem' }}
 									>
 										{m.status === 'fechado' ? 'Reabrir (em análise)' : 'Fechar mês'}
 									</button>
 									<button
 										onClick={() => setConfirmarRemover(m)}
 										aria-label={`Remover ${rotuloMes(m.competencia)}`}
-										style={{ padding: '6px 12px', borderRadius: 6, border: '1px solid var(--danger)', background: 'transparent', color: 'var(--danger)', cursor: 'pointer', fontSize: '0.8rem' }}
+										style={{ padding: '6px 12px', borderRadius: 6, border: '1px solid var(--badge-vencido-border)', background: 'transparent', color: 'var(--badge-vencido-fg)', cursor: 'pointer', fontSize: '0.8rem' }}
 									>
 										<i className="bi bi-trash"></i>
 									</button>

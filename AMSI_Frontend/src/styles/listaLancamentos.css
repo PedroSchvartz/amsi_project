@@ -84,7 +84,7 @@
 .ll-field textarea {
 	padding: 8px 10px;
 	border-radius: 6px;
-	border: 1px solid var(--border);
+	border: 1px solid var(--border-control);
 	background: var(--input-bg);
 	color: var(--text);
 	font-size: 0.87rem;
@@ -243,7 +243,7 @@
 .ll-btn-limpar {
 	background: transparent;
 	color: var(--text-muted);
-	border: 1px solid var(--border);
+	border: 1px solid var(--border-control);
 	padding: 9px 20px;
 	border-radius: 6px;
 	cursor: pointer;
@@ -951,7 +951,7 @@
 .ll-modal input[type='file']::file-selector-button {
 	padding: 5px 14px;
 	border-radius: 6px;
-	border: 1px solid var(--border);
+	border: 1px solid var(--border-control);
 	background: var(--bg-hover, var(--bg-card));
 	color: var(--text);
 	font-size: 0.8rem;
@@ -1021,7 +1021,7 @@
 }
 
 .ll-status-modo button + button {
-	border-left: 1px solid var(--border);
+	border-left: 1px solid var(--border-control);
 }
 
 .ll-status-modo button.is-ativo {

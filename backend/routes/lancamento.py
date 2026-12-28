@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Response
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, defer
 from sqlalchemy import func, or_, and_, case, cast, String
 from database import get_db, SessionLocal
 from models.lancamento import Lancamento
@@ -388,6 +388,22 @@ def _aplicar_ordenacao(query, ordenar_por: str, ordem: str):
     )
 
 
+def _listar_sem_binario_do_comprovante(db: Session, query):
+    """Executa a query da listagem sem trazer o binario dos comprovantes.
+
+    A lista so precisa saber SE ha comprovante, nao do arquivo; antes, cada GET /lancamento/
+    carregava os bytes de todos os comprovantes do banco (custo cresce a cada anexo). O defer
+    sozinho seria pior (o validador leria a coluna linha a linha: N+1), entao uma segunda query
+    leve devolve os ids que tem comprovante e o marcador vai direto no __dict__ da linha.
+    Nao use atributo mapeado novo no modelo: query_expression expira no commit e quebra o refresh.
+    """
+    linhas = query.options(defer(Lancamento.comprovante)).all()
+    com_comprovante = {i for (i,) in db.query(Lancamento.id_lancamento).filter(Lancamento.comprovante.isnot(None))}
+    for linha in linhas:
+        linha.__dict__['_tem_comprovante'] = linha.id_lancamento in com_comprovante
+    return linhas
+
+
 @router.get("/", response_model=List[LancamentoResponse])
 def listar_lancamentos(
     response: Response,
@@ -452,7 +468,7 @@ def listar_lancamentos(
     query = query.offset(skip)
     if limit is not None:
         query = query.limit(max(1, min(limit, 1000)))
-    return query.all()
+    return _listar_sem_binario_do_comprovante(db, query)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -808,8 +824,8 @@ def enviar_exportacao_email(job_id: str, current_user: Usuario = Depends(get_cur
     <tr><td align="center">
       <table width="600" style="background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 24px rgba(27,67,50,0.10);">
         <tr><td style="background:#1B4332;padding:32px 40px;text-align:center;">
-          <p style="margin:0;font-size:2rem;font-weight:700;color:#C9A84C;letter-spacing:0.1em;">AMSI</p>
-          <p style="margin:4px 0 0;font-size:0.72rem;color:rgba(255,255,255,0.6);letter-spacing:0.2em;text-transform:uppercase;">Associação de Moradores de Santa Isabel</p>
+          <p style="margin:0;font-size:2rem;font-weight:700;color:#C9A84C;letter-spacing:0.1em;">AMBSI</p>
+          <p style="margin:4px 0 0;font-size:0.72rem;color:rgba(255,255,255,0.6);letter-spacing:0.2em;text-transform:uppercase;">Associação de Moradores do Bosque de Santa Isabel</p>
         </td></tr>
         <tr><td style="padding:36px 40px;">
           <p style="font-size:1.3rem;font-weight:600;color:#1B4332;margin:0 0 8px;">Exportação de lançamentos 📊</p>
@@ -821,7 +837,7 @@ def enviar_exportacao_email(job_id: str, current_user: Usuario = Depends(get_cur
           <p style="font-size:0.78rem;color:#6b7280;margin:0;">Se preferir, acesse o sistema: <a href="{FRONTEND_URL}" style="color:#1B4332;">{FRONTEND_URL}</a></p>
         </td></tr>
         <tr><td style="padding:16px 40px;text-align:center;border-top:1px solid #d1c9bf;">
-          <p style="margin:0;font-size:0.72rem;color:#a0a0a0;">© 2026 AMSI — Este é um email automático.</p>
+          <p style="margin:0;font-size:0.72rem;color:#a0a0a0;">© 2026 AMBSI — Este é um email automático.</p>
         </td></tr>
       </table>
     </td></tr>
@@ -831,7 +847,7 @@ def enviar_exportacao_email(job_id: str, current_user: Usuario = Depends(get_cur
 """
     enviado = enviar_email(
         current_user.email,
-        "Exportação de lançamentos — AMSI Project",
+        "Exportação de lançamentos — AMBSI Project",
         corpo,
         anexos=[{"content": anexo_b64, "name": zip_nome}],
     )

@@ -137,7 +137,9 @@ class LancamentoResponse(BaseModel):
     @classmethod
     def calcular_tem_comprovante(cls, values):
         if hasattr(values, '__dict__'):
-            values.__dict__['tem_comprovante'] = values.comprovante is not None
+            # A listagem pre-calcula (comprovante vem deferido, ver _listar_sem_binario_do_comprovante); fora dela, le a coluna.
+            tem = values.__dict__.get('_tem_comprovante')
+            values.__dict__['tem_comprovante'] = tem if tem is not None else values.comprovante is not None
             cf = getattr(values, 'cliente_fornecedor', None)
             if cf:
                 values.__dict__['nome_clifor'] = cf.nome

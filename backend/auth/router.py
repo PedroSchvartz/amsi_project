@@ -198,7 +198,7 @@ def trocar_senha(
         try:
             enviado = enviar_email(
                 current_user.email,
-                "Senha alterada — AMSI Project",
+                "Senha alterada — AMBSI Project",
 f"""
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -207,8 +207,8 @@ f"""
     <tr><td align="center">
       <table width="600" style="background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 24px rgba(27,67,50,0.10);">
         <tr><td style="background:#1B4332;padding:32px 40px;text-align:center;">
-          <p style="margin:0;font-size:2rem;font-weight:700;color:#C9A84C;letter-spacing:0.1em;">AMSI</p>
-          <p style="margin:4px 0 0;font-size:0.72rem;color:rgba(255,255,255,0.6);letter-spacing:0.2em;text-transform:uppercase;">Associação de Moradores de Santa Isabel</p>
+          <p style="margin:0;font-size:2rem;font-weight:700;color:#C9A84C;letter-spacing:0.1em;">AMBSI</p>
+          <p style="margin:4px 0 0;font-size:0.72rem;color:rgba(255,255,255,0.6);letter-spacing:0.2em;text-transform:uppercase;">Associação de Moradores do Bosque de Santa Isabel</p>
         </td></tr>
         <tr><td style="padding:36px 40px;">
           <p style="font-size:1.3rem;font-weight:600;color:#1B4332;margin:0 0 8px;">Senha alterada com sucesso 🔒</p>
@@ -220,7 +220,7 @@ f"""
           <p style="font-size:0.78rem;color:#6b7280;margin:12px 0 0;">Se não foi você quem fez essa alteração, entre em contato com o administrador imediatamente.</p>
         </td></tr>
         <tr><td style="padding:16px 40px;text-align:center;border-top:1px solid #d1c9bf;">
-          <p style="margin:0;font-size:0.72rem;color:#a0a0a0;">© 2026 AMSI — Este é um email automático.</p>
+          <p style="margin:0;font-size:0.72rem;color:#a0a0a0;">© 2026 AMBSI — Este é um email automático.</p>
         </td></tr>
       </table>
     </td></tr>
@@ -310,8 +310,8 @@ def esqueci_senha(dados: EsqueciSenhaRequest, request: Request, db: Session = De
     <tr><td align="center">
       <table width="600" style="background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 24px rgba(27,67,50,0.10);">
         <tr><td style="background:#1B4332;padding:32px 40px;text-align:center;">
-          <p style="margin:0;font-size:2rem;font-weight:700;color:#C9A84C;letter-spacing:0.1em;">AMSI</p>
-          <p style="margin:4px 0 0;font-size:0.72rem;color:rgba(255,255,255,0.6);letter-spacing:0.2em;text-transform:uppercase;">Associação de Moradores de Santa Isabel</p>
+          <p style="margin:0;font-size:2rem;font-weight:700;color:#C9A84C;letter-spacing:0.1em;">AMBSI</p>
+          <p style="margin:4px 0 0;font-size:0.72rem;color:rgba(255,255,255,0.6);letter-spacing:0.2em;text-transform:uppercase;">Associação de Moradores do Bosque de Santa Isabel</p>
         </td></tr>
         <tr><td style="padding:36px 40px;">
           <p style="font-size:1.3rem;font-weight:600;color:#1B4332;margin:0 0 8px;">Redefinição de senha 🔐</p>
@@ -326,7 +326,7 @@ def esqueci_senha(dados: EsqueciSenhaRequest, request: Request, db: Session = De
           <p style="font-size:0.78rem;color:#6b7280;margin:0;word-break:break-all;">Se o botão não funcionar, copie e cole este endereço no navegador:<br><a href="{_link_acesso}" style="color:#1B4332;">{_link_acesso}</a></p>
         </td></tr>
         <tr><td style="padding:16px 40px;text-align:center;border-top:1px solid #d1c9bf;">
-          <p style="margin:0;font-size:0.72rem;color:#a0a0a0;">© 2026 AMSI — Este é um email automático.</p>
+          <p style="margin:0;font-size:0.72rem;color:#a0a0a0;">© 2026 AMBSI — Este é um email automático.</p>
         </td></tr>
       </table>
     </td></tr>
@@ -334,7 +334,7 @@ def esqueci_senha(dados: EsqueciSenhaRequest, request: Request, db: Session = De
 </body>
 </html>
 """
-    enviado = enviar_email(usuario.email, "Redefinição de senha — AMSI Project", corpo)
+    enviado = enviar_email(usuario.email, "Redefinição de senha — AMBSI Project", corpo)
     if not enviado:
         # Falha no provedor de e-mail: desfaz o token e sinaliza erro de dependência (502).
         db.rollback()

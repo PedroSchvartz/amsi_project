@@ -191,8 +191,8 @@ def garantir_admins_iniciais():
     <tr><td align="center">
       <table width="600" style="background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 24px rgba(27,67,50,0.10);">
         <tr><td style="background:#1B4332;padding:32px 40px;text-align:center;">
-          <p style="margin:0;font-size:2rem;font-weight:700;color:#C9A84C;letter-spacing:0.1em;">AMSI</p>
-          <p style="margin:4px 0 0;font-size:0.72rem;color:rgba(255,255,255,0.6);letter-spacing:0.2em;text-transform:uppercase;">Associação de Moradores de Santa Isabel</p>
+          <p style="margin:0;font-size:2rem;font-weight:700;color:#C9A84C;letter-spacing:0.1em;">AMBSI</p>
+          <p style="margin:4px 0 0;font-size:0.72rem;color:rgba(255,255,255,0.6);letter-spacing:0.2em;text-transform:uppercase;">Associação de Moradores do Bosque de Santa Isabel</p>
         </td></tr>
         <tr><td style="padding:36px 40px;">
           <p style="font-size:1.3rem;font-weight:600;color:#1B4332;margin:0 0 8px;">Bem-vindo(a) ao AMSI! 👋</p>
@@ -211,7 +211,7 @@ def garantir_admins_iniciais():
           <p style="font-size:0.78rem;color:#6b7280;margin:0;">Ou acesse: <a href="{FRONTEND_URL}" style="color:#1B4332;">{FRONTEND_URL}</a></p>
         </td></tr>
         <tr><td style="padding:16px 40px;text-align:center;border-top:1px solid #d1c9bf;">
-          <p style="margin:0;font-size:0.72rem;color:#a0a0a0;">© 2026 AMSI — Este é um email automático.</p>
+          <p style="margin:0;font-size:0.72rem;color:#a0a0a0;">© 2026 AMBSI — Este é um email automático.</p>
         </td></tr>
       </table>
     </td></tr>
@@ -219,7 +219,7 @@ def garantir_admins_iniciais():
 </body>
 </html>
 """
-                enviado = enviar_email(admin_data["email"], "Sua senha de acesso — AMSI Project", corpo)
+                enviado = enviar_email(admin_data["email"], "Sua senha de acesso — AMBSI Project", corpo)
                 if enviado:
                     print(colorir(cor="verde", texto=f"✔ Email enviado para {admin_data['email']}"))
                 else:

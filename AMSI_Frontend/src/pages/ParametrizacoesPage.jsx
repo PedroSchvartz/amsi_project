@@ -123,7 +123,7 @@ function ParametrizacoesPage() {
 										<div style={{ display: 'flex', gap: 6, justifyContent: 'center' }}>
 											<button
 												onClick={() => setEditando(p)}
-												style={{ padding: '4px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'transparent', color: 'var(--text)', cursor: 'pointer', fontSize: '0.8rem' }}
+												style={{ padding: '4px 12px', borderRadius: 6, border: '1px solid var(--border-control)', background: 'transparent', color: 'var(--text)', cursor: 'pointer', fontSize: '0.8rem' }}
 											>
 												<i className="bi bi-pencil"></i> Editar
 											</button>

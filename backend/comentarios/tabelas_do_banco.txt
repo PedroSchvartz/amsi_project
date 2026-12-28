@@ -410,3 +410,75 @@ CREATE TABLE mes_status (
     CHECK (status IN ('fechado', 'em_analise')),
     FOREIGN KEY (id_usuario_fk) REFERENCES usuario(id_usuario) ON DELETE SET NULL
 );
+
+
+-- ================================================
+-- AUDITORIA POR CATEGORIA (Fase 2 do plano docs/planos/auditoria-rollback-por-sessao.md)
+-- Cinco tabelas com o MESMO desenho; o log_atividade (rota) continua existindo, sem mudanca.
+-- Capturadas por eventos do ORM (utils/auditoria.py) na MESMA transacao da mudanca.
+-- Id vem de UMA sequence compartilhada: ordem total entre categorias (o rollback inverte por ela).
+-- timestamp usa clock_timestamp() (now() seria o inicio da transacao).
+-- mudancas (JSONB): U {"campo":{"antes":x,"depois":y}} | I {"campo":{"depois":x}} | D {"campo":{"antes":x}}
+--   Campo sensivel/binario NUNCA tem valor: {"campo":{"alterado":true}} (e irreversivel).
+-- Escrita fora do ORM (bulk/SQL cru) NAO e capturada — ver lista de excecoes em tests/test_auditoria_cobertura.py.
+-- ================================================
+
+CREATE SEQUENCE log_auditoria_id_seq;
+
+-- categoria: lancamento | cadastro (clifor, endereco, contato) | usuario | parametro (tipo_conta,
+-- parametrizacao, mes_status) | autenticacao (login, senha_token) — esta ultima e so registro, sem rollback.
+CREATE TABLE log_lancamento (
+    id                    BIGINT PRIMARY KEY DEFAULT nextval('log_auditoria_id_seq'),
+    id_login_fk           BIGINT DEFAULT NULL,           -- sessao de login que fez a acao (NULL = sem sessao)
+    id_usuario_fk         BIGINT DEFAULT NULL,
+    timestamp             TIMESTAMP NOT NULL DEFAULT clock_timestamp(),
+    operacao              CHAR(1) NOT NULL,              -- I | U | D
+    entidade              VARCHAR(50) NOT NULL,          -- nome da tabela
+    id_entidade           VARCHAR(64) NOT NULL,          -- PK em texto (mes_status usa data)
+    mudancas              JSONB NOT NULL,
+    revertido_em          TIMESTAMP DEFAULT NULL,        -- preenchido pelo rollback (Fase 3)
+    id_login_reversao_fk  BIGINT DEFAULT NULL,
+    id_log_revertido      BIGINT DEFAULT NULL,           -- se esta linha nasceu de um rollback: qual entrada reverteu
+    CHECK (operacao IN ('I', 'U', 'D')),
+    FOREIGN KEY (id_login_fk) REFERENCES login(id_login) ON DELETE SET NULL,
+    FOREIGN KEY (id_usuario_fk) REFERENCES usuario(id_usuario) ON DELETE SET NULL,
+    FOREIGN KEY (id_login_reversao_fk) REFERENCES login(id_login) ON DELETE SET NULL
+);
+CREATE INDEX idx_log_lancamento_login ON log_lancamento(id_login_fk, id DESC);
+CREATE INDEX idx_log_lancamento_entidade ON log_lancamento(entidade, id_entidade, id);
+CREATE INDEX idx_log_lancamento_ts ON log_lancamento(timestamp);
+
+-- log_cadastro, log_usuario, log_parametro e log_autenticacao: IDENTICAS a log_lancamento
+-- (mesmas colunas, FKs e indices; so muda o prefixo do nome: idx_log_<categoria>_*).
+
+
+-- ================================================
+-- ALTERACAO: login.ultima_interacao (historico de acesso)
+-- Instante da ultima requisicao autenticada da sessao (gravado no maximo 1x por minuto).
+-- Duracao da sessao = max(data_logout, ultima_interacao) - data_login. Sessoes antigas ficam NULL.
+-- ================================================
+
+ALTER TABLE login ADD COLUMN ultima_interacao TIMESTAMP DEFAULT NULL;
+CREATE INDEX idx_login_data ON login(data_login);
+CREATE INDEX idx_login_usuario ON login(id_usuario_FK, data_login);
+
+
+-- ================================================
+-- TABELA: acesso_tela (historico de acesso: visitas a telas)
+-- Uma linha por (sessao de login, tela): a PRIMEIRA entrada daquela sessao na tela.
+-- Gravada pelo frontend (POST /acessos/tela) a cada troca de rota; so vale daqui para frente.
+-- `tela` e um slug da lista fechada em routes/acessos.py (TELAS): dashboard, home, usuarios, clientes,
+-- lancamentos, tipo_conta, parametrizacoes, mes_status, acessos, backlog, changelog.
+-- Nao e auditoria de dado (sem diff): fica fora de utils/auditoria.py (ISENTOS).
+-- ================================================
+
+CREATE TABLE acesso_tela (
+    id_acesso_tela  BIGSERIAL PRIMARY KEY,
+    id_login_FK     BIGINT REFERENCES login(id_login) ON DELETE SET NULL,
+    id_usuario_FK   BIGINT REFERENCES usuario(id_usuario) ON DELETE SET NULL,
+    tela            VARCHAR(40) NOT NULL,
+    entrada         TIMESTAMP NOT NULL DEFAULT clock_timestamp(),
+    UNIQUE (id_login_FK, tela)
+);
+CREATE INDEX idx_acesso_tela_tela ON acesso_tela(tela, entrada);
+CREATE INDEX idx_acesso_tela_usuario ON acesso_tela(id_usuario_FK, entrada);

@@ -93,7 +93,6 @@ export default function DocumentOutline({ content, levelDefaults, searchQuery })
       clearTimeout(timeout)
       clearTimeout(clear)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchQuery])
 
   return (

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getLancamentosResumo, getResumoPorTipo, getClifors, getMesStatus } from '../services/api';
 import { isConsulta } from '../services/auth';
@@ -351,7 +351,6 @@ function Dashboard() {
 		};
 		setAplicado(aplicadoNovo);
 		carregarDados(params, { aplicado: aplicadoNovo, mes });
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
 	const handleMesChange = (valor) => {

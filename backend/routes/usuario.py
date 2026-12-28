@@ -143,11 +143,11 @@ def criar_usuario(dados: UsuarioCreate, db: Session = Depends(get_db), usuario_a
     <tr><td align="center">
       <table width="600" style="background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 24px rgba(27,67,50,0.10);">
         <tr><td style="background:#1B4332;padding:32px 40px;text-align:center;">
-          <p style="margin:0;font-size:2rem;font-weight:700;color:#C9A84C;letter-spacing:0.1em;">AMSI</p>
-          <p style="margin:4px 0 0;font-size:0.72rem;color:rgba(255,255,255,0.6);letter-spacing:0.2em;text-transform:uppercase;">Associação de Moradores de Santa Isabel</p>
+          <p style="margin:0;font-size:2rem;font-weight:700;color:#C9A84C;letter-spacing:0.1em;">AMBSI</p>
+          <p style="margin:4px 0 0;font-size:0.72rem;color:rgba(255,255,255,0.6);letter-spacing:0.2em;text-transform:uppercase;">Associação de Moradores do Bosque de Santa Isabel</p>
         </td></tr>
         <tr><td style="padding:36px 40px;">
-          <p style="font-size:1.3rem;font-weight:600;color:#1B4332;margin:0 0 8px;">Bem-vindo(a) à AMSI! 👋</p>
+          <p style="font-size:1.3rem;font-weight:600;color:#1B4332;margin:0 0 8px;">Bem-vindo(a) à AMBSI! 👋</p>
           <p style="color:#6b7280;margin:0 0 20px;">Olá, <strong style="color:#2C2C2C;">{usuario.nome}</strong>! Sua conta foi criada. Para acessar o sistema, defina sua senha clicando no botão abaixo.</p>
           <div style="text-align:center;margin:0 0 20px;">
             <a href="{_link_acesso}" style="display:inline-block;background:#1B4332;color:#ffffff;text-decoration:none;padding:12px 32px;border-radius:8px;font-weight:600;font-size:0.95rem;letter-spacing:0.03em;">Definir minha senha →</a>
@@ -158,7 +158,7 @@ def criar_usuario(dados: UsuarioCreate, db: Session = Depends(get_db), usuario_a
           <p style="font-size:0.78rem;color:#6b7280;margin:0;word-break:break-all;">Se o botão não funcionar, copie e cole este endereço no navegador:<br><a href="{_link_acesso}" style="color:#1B4332;">{_link_acesso}</a></p>
         </td></tr>
         <tr><td style="padding:16px 40px;text-align:center;border-top:1px solid #d1c9bf;">
-          <p style="margin:0;font-size:0.72rem;color:#a0a0a0;">© 2026 AMSI — Este é um email automático.</p>
+          <p style="margin:0;font-size:0.72rem;color:#a0a0a0;">© 2026 AMBSI — Este é um email automático.</p>
         </td></tr>
       </table>
     </td></tr>
@@ -166,7 +166,7 @@ def criar_usuario(dados: UsuarioCreate, db: Session = Depends(get_db), usuario_a
 </body>
 </html>
 """
-    enviado = enviar_email(usuario.email, "Bem-vindo(a) à AMSI — defina sua senha", corpo)
+    enviado = enviar_email(usuario.email, "Bem-vindo(a) à AMBSI — defina sua senha", corpo)
     if not enviado:
         db.rollback()  # desfaz usuário + token: nada é persistido
         raise HTTPException(
@@ -344,8 +344,8 @@ def restaurar_usuario(
     <tr><td align="center">
       <table width="600" style="background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 24px rgba(27,67,50,0.10);">
         <tr><td style="background:#1B4332;padding:32px 40px;text-align:center;">
-          <p style="margin:0;font-size:2rem;font-weight:700;color:#C9A84C;letter-spacing:0.1em;">AMSI</p>
-          <p style="margin:4px 0 0;font-size:0.72rem;color:rgba(255,255,255,0.6);letter-spacing:0.2em;text-transform:uppercase;">Associação de Moradores de Santa Isabel</p>
+          <p style="margin:0;font-size:2rem;font-weight:700;color:#C9A84C;letter-spacing:0.1em;">AMBSI</p>
+          <p style="margin:4px 0 0;font-size:0.72rem;color:rgba(255,255,255,0.6);letter-spacing:0.2em;text-transform:uppercase;">Associação de Moradores do Bosque de Santa Isabel</p>
         </td></tr>
         <tr><td style="padding:36px 40px;">
           <p style="font-size:1.3rem;font-weight:600;color:#1B4332;margin:0 0 8px;">Sua conta foi restaurada ✅</p>
@@ -360,7 +360,7 @@ def restaurar_usuario(
           <p style="font-size:0.78rem;color:#6b7280;margin:0;word-break:break-all;">Se o botão não funcionar, copie e cole este endereço no navegador:<br><a href="{_link_acesso}" style="color:#1B4332;">{_link_acesso}</a></p>
         </td></tr>
         <tr><td style="padding:16px 40px;text-align:center;border-top:1px solid #d1c9bf;">
-          <p style="margin:0;font-size:0.72rem;color:#a0a0a0;">© 2026 AMSI — Este é um email automático.</p>
+          <p style="margin:0;font-size:0.72rem;color:#a0a0a0;">© 2026 AMBSI — Este é um email automático.</p>
         </td></tr>
       </table>
     </td></tr>
@@ -368,7 +368,7 @@ def restaurar_usuario(
 </body>
 </html>
 """
-        enviar_email(usuario.email, "Conta restaurada — AMSI Project", corpo)
+        enviar_email(usuario.email, "Conta restaurada — AMBSI Project", corpo)
 
     db.commit()
     db.refresh(usuario)
@@ -397,8 +397,8 @@ def resetar_senha(id_usuario: int, db: Session = Depends(get_db), _=Depends(exig
     <tr><td align="center">
       <table width="600" style="background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 24px rgba(27,67,50,0.10);">
         <tr><td style="background:#1B4332;padding:32px 40px;text-align:center;">
-          <p style="margin:0;font-size:2rem;font-weight:700;color:#C9A84C;letter-spacing:0.1em;">AMSI</p>
-          <p style="margin:4px 0 0;font-size:0.72rem;color:rgba(255,255,255,0.6);letter-spacing:0.2em;text-transform:uppercase;">Associação de Moradores de Santa Isabel</p>
+          <p style="margin:0;font-size:2rem;font-weight:700;color:#C9A84C;letter-spacing:0.1em;">AMBSI</p>
+          <p style="margin:4px 0 0;font-size:0.72rem;color:rgba(255,255,255,0.6);letter-spacing:0.2em;text-transform:uppercase;">Associação de Moradores do Bosque de Santa Isabel</p>
         </td></tr>
         <tr><td style="padding:36px 40px;">
           <p style="font-size:1.3rem;font-weight:600;color:#1B4332;margin:0 0 8px;">Redefinição de senha 🔐</p>
@@ -413,7 +413,7 @@ def resetar_senha(id_usuario: int, db: Session = Depends(get_db), _=Depends(exig
           <p style="font-size:0.78rem;color:#6b7280;margin:0;word-break:break-all;">Se o botão não funcionar, copie e cole este endereço no navegador:<br><a href="{_link_acesso}" style="color:#1B4332;">{_link_acesso}</a></p>
         </td></tr>
         <tr><td style="padding:16px 40px;text-align:center;border-top:1px solid #d1c9bf;">
-          <p style="margin:0;font-size:0.72rem;color:#a0a0a0;">© 2026 AMSI — Este é um email automático.</p>
+          <p style="margin:0;font-size:0.72rem;color:#a0a0a0;">© 2026 AMBSI — Este é um email automático.</p>
         </td></tr>
       </table>
     </td></tr>
@@ -421,7 +421,7 @@ def resetar_senha(id_usuario: int, db: Session = Depends(get_db), _=Depends(exig
 </body>
 </html>
 """
-    enviado = enviar_email(usuario.email, "Redefinição de senha — AMSI Project", corpo)
+    enviado = enviar_email(usuario.email, "Redefinição de senha — AMBSI Project", corpo)
     if not enviado:
         db.rollback()  # desfaz o token; a senha nunca foi tocada
         raise HTTPException(

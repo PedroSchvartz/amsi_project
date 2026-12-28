@@ -61,3 +61,18 @@ def test_coluna_lote_existe_em_lancamento():
         "Coluna 'lote' ausente em lancamento — a migração de main._aplicar_migracoes() "
         "não rodou ou foi removida. Foi exatamente isso que quebrou /lancamento/ em prod."
     )
+
+
+def test_todo_indice_declarado_no_modelo_existe_no_banco():
+    """Mesma classe de bug das colunas, para índices: o create_all não cria índice em tabela que já existe.
+    Caso real (2026-12-26): idx_log_atividade_login estava no DDL mas não no banco; o COUNT por sessão de
+    GET /acessos/ varria 34 mil linhas por item (118 ms de banco; com o índice, 1,8 ms)."""
+    insp = sa_inspect(engine)
+    existentes = {t: {i["name"] for i in insp.get_indexes(t)} for t in insp.get_table_names()}
+    faltando = sorted(
+        f"{nome_tabela}.{ix.name}"
+        for nome_tabela, tabela in Base.metadata.tables.items()
+        for ix in tabela.indexes
+        if ix.name not in existentes.get(nome_tabela, set())
+    )
+    assert not faltando, f"Índices declarados nos models e ausentes no banco (falta migração): {faltando}"

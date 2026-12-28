@@ -201,6 +201,63 @@ Com 8 threads paralelas e latência de 100ms por query:
 
 ---
 
+## 2026-12-26 — Otimização medida da aplicação toda (entregue)
+
+Método: `otimizacao-medida` (medir por estágio, ranquear, mexer em um por vez, provar antes/depois e equivalência).
+Máquina de dev, banco local PG 17.4 (901 lançamentos, 34 mil linhas em `log_atividade`), 5 repetições, mínimo.
+
+| Mudança | Antes | Depois | Saída |
+|---|---|---|---|
+| Índices de `log_atividade` (`id_login_fk`, `id_usuario_fk`, `timestamp`) via model + migração de startup; o `COUNT` por sessão de `GET /acessos/` varria a tabela inteira por item | 123,5 ms (banco 118) | ~7 ms (banco 1,8) | 5 respostas de `/acessos/*` idênticas (hash, período fixo) |
+| Telas em `React.lazy` + `Suspense` (Layout e App); Login/Home/404 seguem no bundle inicial | JS de entrada 991 kB (282 kB gzip), CSS 386 kB | JS 361 kB (109 kB gzip), CSS 324 kB; Backlog (markdown+highlight, 376 kB) só carrega ao abrir | rotas conferidas ao vivo, 225 testes |
+| Logo 700 px PNG (189 kB) → 512 px WebP (25 kB); o maior uso na tela é 250 px | 189 kB | 25 kB | visual igual (Home conferida) |
+
+Guardas: `test_todo_indice_declarado_no_modelo_existe_no_banco` (`tests/test_migracoes.py`) falha se um índice do model faltar no banco;
+ele já pegou os índices de `acesso_tela`, que também ganharam migração.
+
+**Medido e deixado como está:** `GET /lancamento/` (90 ms, 969 KB para 901 linhas; 27 ms de banco, o resto é serialização e payload)
+só cai com paginação, que muda o contrato e depende das decisões abertas do 3.9. `GET /lancamento/resumo` faz 18 queries
+mas custa ~16 ms; `GET /acessos/resumo` ~20 ms. Demais GETs ficaram entre 5 e 12 ms, com piso de ~4 queries por request (auth).
+
+**Não medido:** produção (Railway, PG 18, latência de rede), celular em rede lenta, tempo de renderização no navegador (só tamanho de bundle).
+
+### Segunda passada (2026-12-26): gravações, login, exportação e concorrência
+
+Mesmo método e máquina; gravações medidas em `TestClient` (mínimo de 5) com limpeza em `finally` e contagem de linhas conferida no fim.
+
+| Caminho | Tempo | Queries | Leitura |
+|---|---|---|---|
+| `POST /auth/token` | 250 ms (bcrypt isolado: 232 ms) | 6 | 93% é o `bcrypt`, caro de propósito. **Não mexer** (segurança). |
+| `POST /lancamento/` | 18 ms (banco 4,9) | 14–16 | 6 queries são recarga lazy de clifor/tipo/usuário para montar a resposta; ganho possível < 3 ms. Descartado. |
+| `PUT` efetivar / `PATCH` editar / `DELETE` | 16 / 15,6 / 15,8 ms | 16 / 14 / 9 | idem. |
+| `POST /lancamento/massa` (20 clifors) | 78 ms (banco 33) | 134 | ~4 ms por item; uso raro. Descartado. |
+| `POST /lancamento/exportar` (xlsx, 901 linhas) | ~0,5 s ponta a ponta | n/d | roda em thread de fundo; não bloqueia a tela. |
+| `GET /lancamento/?limit=5000`, 1 → 20 clientes simultâneos | p50 115 ms → 1,85 s | n/d | satura em ~10 req/s (CPU, serialização de ~1 MB). **É o gargalo real sob carga.** |
+| Leituras leves (`GET /acessos/`), 1 → 20 clientes | p50 31 → 125 ms | n/d | satura em ~130 req/s. |
+| Criar + apagar, 1 → 10 clientes | p50 49 → 286 ms | n/d | ~33 req/s; sem erros em nenhum nível. |
+
+**Mudança entregue:** a listagem `GET /lancamento/` não traz mais o binário de `comprovante` (`defer` + uma query leve com os ids que têm comprovante,
+`_listar_sem_binario_do_comprovante` em `routes/lancamento.py`). Antes, cada listagem carregava os bytes de todos os comprovantes do banco só para calcular `tem_comprovante`,
+e o custo crescia a cada anexo.
+
+| | Antes | Depois |
+|---|---|---|
+| Dados reais do sandbox (1 comprovante, 86 KB), `GET /lancamento/?limit=5000` | 90,7 ms | 79,2 ms |
+| **Simulado** (150 comprovantes de 100 KB, transação desfeita): estágio da query | 97,8 ms | 40,2 ms |
+
+Equivalência: hash das respostas idêntico em 3 consultas (`?limit=5000`, `apenas_com_comprovante`, `apenas_sem_comprovante`); a simulação devolve os mesmos 1.048.020 bytes.
+Guarda: `test_listagem_nao_carrega_o_binario_do_comprovante` (o SELECT da lista não pode trazer a coluna, e `tem_comprovante` segue correto).
+
+**O que deu errado no caminho (não repetir):**
+- A 1ª versão usava `query_expression()` no modelo. A coluna expira no `commit` e o `refresh` falha com `no columns were included in _only_load_props`, derrubando toda gravação de lançamento
+  (81 testes falharam). Não adicionar atributo mapeado só para a listagem; o marcador vai no `__dict__` da linha. Um `defer` sozinho também é pior: o validador lê a coluna linha a linha (N+1; 20 → 680 ms).
+- Rodar um subconjunto da suíte (`pytest -k ...`) deixa lixo no banco: o teardown (`DELETE /usuarios/{id}/hard`) reatribui lançamentos ao usuário `id=1`, que **não existe neste sandbox**, e o FK falha.
+  Rode a suíte inteira, que apaga os lançamentos antes. O lixo que sobrou foi removido por script que segue os FKs reais, só acima do baseline (901 lançamentos / 54 clifors / 55 usuários).
+- `http://localhost:8000` custa +2 s por requisição neste Windows (o cliente tenta IPv6 e o servidor só escuta IPv4); `127.0.0.1` leva ~7 ms. Só afeta o dev local.
+
+**Não medido nesta passada:** quantos comprovantes e de que tamanho existem em produção (o ganho acima depende disso e foi simulado); número de workers do Railway (a saturação medida é de 1 processo);
+custo do `bcrypt` em produção; envio da exportação por e-mail (Brevo); rotas `/lancamento/{id}/comprovante` (upload/download).
+
 ## 4. Deploy e Operação
 
 ### 4.1 Variável `APP_ENV` obrigatória no checklist de deploy

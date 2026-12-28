@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import logo from '../assets/AMSI_Logo.png';
+import logo from '../assets/AMBSI_Logo.webp';
 import '../styles/home.css';
 
 /*
@@ -37,7 +37,7 @@ function Home() {
 
 			{/* Logo */}
 			<div className="home-bv-logo-wrap">
-				<img src={logo} alt="AMSI Logo" className="home-bv-logo" />
+				<img src={logo} alt="AMBSI Logo" className="home-bv-logo" />
 			</div>
 
 			{/* Saudação */}
@@ -59,7 +59,7 @@ function Home() {
 					da nossa comunidade."
 				</p>
 				<span className="home-bv-nome-assoc">
-					Associação de Moradores de Santa Isabel
+					Associação de Moradores do Bosque de Santa Isabel
 				</span>
 			</div>
 

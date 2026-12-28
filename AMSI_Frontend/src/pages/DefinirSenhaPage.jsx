@@ -112,9 +112,9 @@ function DefinirSenhaPage() {
 		<div className="login-container">
 			{/* ── Lado esquerdo — branding ── */}
 			<div className="login-branding">
-				<div className="branding-title">AMSI</div>
+				<div className="branding-title">AMBSI</div>
 				<div className="branding-divider" />
-				<div className="branding-subtitle">Associação de Moradores de Santa Isabel</div>
+				<div className="branding-subtitle">Associação de Moradores do Bosque de Santa Isabel</div>
 				<p className="branding-tagline">Defina sua senha de acesso para continuar.</p>
 			</div>
 

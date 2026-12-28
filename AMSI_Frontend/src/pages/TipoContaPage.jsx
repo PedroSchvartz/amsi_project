@@ -234,7 +234,7 @@ function TipoContaPage() {
 									value={form.descricao_conta}
 									onChange={(e) => setForm({ ...form, descricao_conta: e.target.value })}
 									required
-									style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--input-bg)', color: 'var(--text)', boxSizing: 'border-box' }}
+									style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border-control)', background: 'var(--input-bg)', color: 'var(--text)', boxSizing: 'border-box' }}
 								/>
 							</div>
 
@@ -246,7 +246,7 @@ function TipoContaPage() {
 									value={form.natureza_conta}
 									onChange={(e) => setForm({ ...form, natureza_conta: e.target.value })}
 									required
-									style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--input-bg)', color: 'var(--text)' }}
+									style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border-control)', background: 'var(--input-bg)', color: 'var(--text)' }}
 								>
 									<option value="Credito">Crédito</option>
 									<option value="Debito">Débito</option>
@@ -262,7 +262,7 @@ function TipoContaPage() {
 									value={form.observacao}
 									onChange={(e) => setForm({ ...form, observacao: e.target.value })}
 									rows="2"
-									style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--input-bg)', color: 'var(--text)', resize: 'vertical', boxSizing: 'border-box' }}
+									style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border-control)', background: 'var(--input-bg)', color: 'var(--text)', resize: 'vertical', boxSizing: 'border-box' }}
 								/>
 							</div>
 
@@ -270,7 +270,7 @@ function TipoContaPage() {
 								<button
 									type="button"
 									onClick={() => setModalAberto(false)}
-									style={{ padding: '8px 18px', borderRadius: 8, border: '1px solid var(--border)', background: 'transparent', color: 'var(--text)', cursor: 'pointer' }}
+									style={{ padding: '8px 18px', borderRadius: 8, border: '1px solid var(--border-control)', background: 'transparent', color: 'var(--text)', cursor: 'pointer' }}
 								>
 									Cancelar
 								</button>

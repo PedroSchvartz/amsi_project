@@ -8,7 +8,7 @@
  * api e react-router são mockados; o fluxo de recuperação não navega.
  */
 
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import Login from '../components/Login.jsx';
 import * as api from '../services/api.js';
 

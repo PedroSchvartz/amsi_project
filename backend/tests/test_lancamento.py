@@ -2932,3 +2932,34 @@ def test_ordenacao_coluna_invalida_400(client, headers_admin):
 
 def test_ordenacao_ordem_invalida_400(client, headers_admin):
     assert client.get("/lancamento/?ordem=sideways", headers=headers_admin).status_code == 400
+
+
+
+def test_listagem_nao_carrega_o_binario_do_comprovante(client, headers_admin, lancamento):
+    """A lista so precisa saber SE ha comprovante: o SELECT nao pode trazer o arquivo
+    (custo medido: cada anexo engordava toda listagem), mas tem_comprovante segue correto."""
+    import re
+    from sqlalchemy import event
+    from database import engine
+    client.post(
+        f"/lancamento/{lancamento['id_lancamento']}/comprovante",
+        files={"arquivo": ("comprovante.pdf", b"%PDF-1.4 conteudo", "application/pdf")},
+        headers=headers_admin,
+    )
+    selects = []
+
+    def capta(conn, cur, st, params, ctx, many):
+        if st.lstrip().upper().startswith("SELECT") and "FROM lancamento" in st:
+            selects.append(st)
+
+    event.listen(engine, "before_cursor_execute", capta)
+    try:
+        r = client.get("/lancamento/", headers=headers_admin)
+    finally:
+        event.remove(engine, "before_cursor_execute", capta)
+    assert r.status_code == 200
+    por_id = {x["id_lancamento"]: x for x in r.json()}
+    assert por_id[lancamento["id_lancamento"]]["tem_comprovante"] is True
+    assert any(not x["tem_comprovante"] for x in por_id.values()) or len(por_id) == 1
+    carrega_binario = [s for s in selects if re.search(r"lancamento\.comprovante\b(?!_)", s.split("FROM")[0])]
+    assert not carrega_binario, "a listagem voltou a trazer o binario do comprovante"

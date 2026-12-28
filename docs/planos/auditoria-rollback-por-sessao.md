@@ -1,9 +1,44 @@
 # Auditoria por categoria + rollback por sessão + dash + status do mês
 
-> **Status: plano aprovado em 2026-12-25. Fase 1 (status do mês) IMPLEMENTADA local, verificada, sem commit/deploy.
-> Fases 2–4 ainda não iniciadas.**
+> **Status: plano aprovado em 2026-12-25. Fase 1 (status do mês) commitada (87e10c6, b301711), sem deploy.
+> Fase 2 (captura) IMPLEMENTADA local em 2026-12-26 (511 testes verdes, rodada no app real), sem commit/deploy.
+> Fases 3–4 ainda não iniciadas.**
 > Origem: demanda de 2026-12-25. Absorve o item 2.5 (Auditoria de lançamentos) de
 > [`demandas-novas.md`](./demandas-novas.md).
+
+## Histórico de Acesso (2026-12-26) — rollback adiado, entra o histórico de acessos
+
+Pedro adiou o rollback (Fase 3) e pediu priorizar o **histórico de acesso** + uma tela para analisá-lo.
+Implementado localmente (não commitado): `login.ultima_interacao`, `routes/acessos.py` (Admin), tela
+`/acessos` em Parâmetros → "Histórico de Acesso".
+
+Decisões (o porquê, para rastrear regressão):
+- **Duração da sessão = max(data_logout, ultima_interacao) − data_login.** Só ~17% das sessões antigas têm
+  logout; sem `ultima_interacao` a duração é `NULL` ("—" na tela) e fica fora do "tempo de uso".
+  Sessões anteriores a esta feature seguem sem duração: só vale daqui para frente.
+- **`ultima_interacao` é gravada no máximo 1×/60 s por sessão** (`_registrar_interacao` em `auth/dependencies.py`)
+  para não virar um UPDATE por requisição. Fica **fora da auditoria** (`omitidas` de Login), senão cada
+  heartbeat geraria linha em `log_autenticacao`.
+- **Só gravações contam como "ação"** (POST/PUT/PATCH/DELETE de `log_atividade`: criar/editar/apagar).
+  Leituras (GET) e logins falhos **não** são registrados — decisão de escopo, reavaliar se virar requisito.
+- Ranking por usuário, ações mais frequentes, acessos por dia e "nunca acessaram" (todo o histórico,
+  usuários não excluídos); lista de sessões filtra por usuário, perfil, período, ação e entidade; o detalhe
+  da sessão mostra as ações e os campos alterados (diff das tabelas de auditoria; segredos sem valor).
+- Índices novos em `login`: `idx_login_data`, `idx_login_usuario`.
+- Ruído conhecido: no banco local o ranking é dominado pelo admin dos testes (pytest).
+
+### Visitas a telas e consulta por tela / por usuário (2026-12-26)
+
+Reverte, de propósito, a exclusão anterior de "abrir tela não é registrado": o Admin precisa saber
+"quem acessou (e quem não acessou) a tela X" e "o que o usuário fez da última vez / em todas as vezes / na vez X".
+- Tabela `acesso_tela` (uma linha por sessão de login × tela = a PRIMEIRA entrada), gravada pelo **frontend**
+  (`POST /acessos/tela`, qualquer perfil, 204, idempotente) a cada troca de rota, 1×/tela/sessão. Registrar pelo
+  backend não serve: o Dashboard sozinho dispara várias requisições. Falha do envio é ignorada (telemetria).
+- Lista fechada de telas (`TELAS` em `routes/acessos.py`); o POST não entra em `log_atividade` nem no ranking de ações.
+- `GET /acessos/telas` (acessaram × não acessaram, por período) e `GET /acessos/usuario/{id}` (sessões da mais recente
+  à mais antiga com telas, ações e campos alterados; sem período = histórico inteiro).
+- Só vale daqui para frente: antes do deploy todos aparecem como "não acessaram". Aba bloqueada/link direto pode escapar.
+- Fora da auditoria de dados (`ISENTOS`): não tem diff nem rollback.
 
 ## Decisões já tomadas (Pedro, 2026-12-25)
 
@@ -65,6 +100,26 @@ middleware. Motivo: o evento enxerga o diff exato por campo e o projeto escreve 
 grava em `db.info["id_login"]` na mesma sessão do request (contextvar não atravessa a threadpool do FastAPI).
 Escrita do log na **mesma transação** da mudança (se a mudança falha, o log some junto — sem log fantasma).
 Colunas sensíveis (`senha`, hashes, tokens) entram numa lista de ignoradas: nunca vão para o JSON.
+
+### Fase 2 — como ficou e o que mudou em relação ao plano (2026-12-26)
+
+Código: `models/log_auditoria.py`, `utils/auditoria.py` (REGRAS por model, `ativar()`), gancho em `auth/dependencies.py`
+(`db.info["id_login"]`/`["id_usuario"]`), `main.py`. Testes: `test_auditoria_captura.py`, `_cobertura.py`, `_http.py`.
+Skill de apoio: `auditoria-e-rollback` (`~/.claude/skills`).
+
+Decisões (o porquê, para a Fase 3 não redescobrir):
+
+- **Rollback por ENTRADA de log, tudo-ou-nada** (o plano dizia "por campo"). Entrada com conflito inteira é pulada e listada;
+  entre entradas continua valendo "desfazer só o que não conflita". Formato dos dados é o mesmo; só a Fase 3 muda de granularidade.
+- **Sem login na sessão grava `id_login_fk` NULL** (não levanta erro): cadastro público, esqueci-senha e scripts também escrevem.
+- **Uma sequence compartilhada** (`log_auditoria_id_seq`) dá a ordem total entre as 5 tabelas; `timestamp` usa `clock_timestamp()`.
+- **`active_history`** nas colunas auditadas: sem isso o "antes" some quando o objeto está expirado (todo commit expira).
+- **Segredo nunca no log**: `senha`, `token_hash` e `comprovante` (bytes) viram `{"alterado": true}` (U) ou ficam fora + `_omitidos` (I/D) — e
+  por isso são **irreversíveis** na Fase 3. `login` não guarda IP/dispositivo/navegador (dado pessoal que a tabela já tem).
+- **`parametrizacao.clifors` (N:N)** é capturado como lista de ids antes/depois (a tabela de junção não gera evento sozinha).
+- **Não capturado, de propósito**: `token_ativo` (ruído) e escrita em massa fora do ORM — o hard delete de usuário (dev-only) e a invalidação
+  de `senha_token`. Teste de varredura (`test_auditoria_cobertura.py`) falha se surgir bulk novo ou model novo sem regra.
+- Sem backfill: o histórico começa na data da publicação. Retenção: ainda sem purga (ponto em aberto abaixo).
 
 ## Fase 3 — Rollback por sessão de login
 

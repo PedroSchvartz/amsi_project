@@ -284,7 +284,9 @@ function ListaLancamentosPage() {
 			setClifors(cs);
 			setTiposConta(ts);
 			setCache('lancamentos-aux', { clifors: cs, tiposConta: ts });
-		} catch {}
+		} catch {
+			// cache auxiliar é opcional: sem ele a tela segue com o que já carregou
+		}
 	};
 
 	// Sempre fresco a cada abertura da tela (sem cache): trava o select enquanto busca. Em
@@ -294,6 +296,7 @@ function ListaLancamentosPage() {
 		try {
 			setLotesDisponiveis(await getLotesClifor({ silencioso: true }));
 		} catch {
+			// sem lotes o select fica vazio; o finally libera o campo
 		} finally {
 			setLotesCarregando(false);
 		}

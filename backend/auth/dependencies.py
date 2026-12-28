@@ -6,9 +6,25 @@ from datetime import datetime, timedelta
 from database import get_db
 from models.usuario import Usuario, AcessoEnum, CargoEnum
 from models.token_ativo import TokenAtivo
+from models.login import Login
 from utils.config import JWT_SECRET_KEY, JWT_ALGORITHM, JWT_EXPIRE_MINUTES
 
 bearer_scheme = HTTPBearer()
+
+
+# Grava login.ultima_interacao no máximo 1x por minuto por sessão (histórico de acesso). O commit
+# expira os objetos carregados da Session; por isso roda antes de carregar o usuário.
+_INTERVALO_INTERACAO = timedelta(seconds=60)
+
+
+def _registrar_interacao(db: Session, token_ativo: TokenAtivo) -> None:
+    if token_ativo.id_login_fk is None:
+        return
+    login = db.get(Login, token_ativo.id_login_fk)
+    agora = datetime.now()
+    if login is not None and (login.ultima_interacao is None or agora - login.ultima_interacao >= _INTERVALO_INTERACAO):
+        login.ultima_interacao = agora
+        db.commit()
 
 
 def _renovar_token(token_ativo: TokenAtivo, db: Session, response: Response) -> datetime:
@@ -71,11 +87,17 @@ def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
+    _registrar_interacao(db, token_ativo)
+
     usuario = db.query(Usuario).filter(Usuario.id_usuario == int(id_usuario)).first()
     if usuario is None:
         raise credentials_exception
 
     # Renovar expiração e injetar no header
+    # Auditoria: a Session da requisição carrega a sessão de login (utils/auditoria.py lê daqui)
+    db.info["id_login"] = token_ativo.id_login_fk
+    db.info["id_usuario"] = usuario.id_usuario
+
     _renovar_token(token_ativo, db, response)
 
     return usuario
@@ -119,9 +141,15 @@ def get_current_user_with_jti(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
+    _registrar_interacao(db, token_ativo)
+
     usuario = db.query(Usuario).filter(Usuario.id_usuario == int(id_usuario)).first()
     if usuario is None:
         raise credentials_exception
+
+    # Auditoria: a Session da requisição carrega a sessão de login (utils/auditoria.py lê daqui)
+    db.info["id_login"] = token_ativo.id_login_fk
+    db.info["id_usuario"] = usuario.id_usuario
 
     _renovar_token(token_ativo, db, response)
 

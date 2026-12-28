@@ -35,7 +35,7 @@
 .user-list-filtros select {
   padding: 8px 12px;
   border-radius: 8px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   background: var(--input-bg);
   color: var(--text);
   font-family: var(--font-body);

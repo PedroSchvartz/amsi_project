@@ -13,6 +13,7 @@ _SKIP_PREFIXES = (
     "/docs",
     "/openapi.json",
     "/redoc",
+    "/acessos/tela",  # telemetria de visita: não é ação do usuário
 )
 
 _ENTIDADE_MAP = {

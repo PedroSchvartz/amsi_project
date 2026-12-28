@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import '../styles/login.css';
 import { loginUser, getUser, getDemoStatus, esqueciSenha } from '../services/api.js';
-import logo from '../assets/AMSI_Logo.png';
+import logo from '../assets/AMBSI_Logo.webp';
 
 function Login() {
 	const navigate = useNavigate();
@@ -46,7 +46,9 @@ function Login() {
 					try {
 						const payload = JSON.parse(atob(token.split('.')[1]));
 						localStorage.setItem('expiresAt', payload.exp * 1000);
-					} catch {}
+					} catch {
+						// token ilegível: segue sem expiresAt
+					}
 				}
 			}
 
@@ -112,9 +114,9 @@ function Login() {
 		<>
 			<div className="login-container">
 				<div className="login-branding">
-					<img src={logo} alt="AMSI Logo" className="branding-logo" />
-					<h1 className="branding-title">AMSI</h1>
-					<p className="branding-subtitle">Associação de Moradores de Santa Isabel</p>
+					<img src={logo} alt="AMBSI Logo" className="branding-logo" />
+					<h1 className="branding-title">AMBSI</h1>
+					<p className="branding-subtitle">Associação de Moradores do Bosque de Santa Isabel</p>
 					<div className="branding-divider" />
 					<p className="branding-tagline">
 						Sistema de gestão financeira para associações de moradores

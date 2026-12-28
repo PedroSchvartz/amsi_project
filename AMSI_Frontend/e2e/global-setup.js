@@ -70,7 +70,8 @@ export default async function globalSetup() {
 	} catch (e) {
 		throw new Error(
 			`[E2E bloqueado] Backend não respondeu em ${BACKEND}. ` +
-			`Suba-o com: cd backend && uvicorn main:app\n(${e.message})`
+			`Suba-o com: cd backend && uvicorn main:app\n(${e.message})`,
+			{ cause: e }
 		);
 	}
 	const ambiente = raiz.ambiente;

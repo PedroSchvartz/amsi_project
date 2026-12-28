@@ -11,7 +11,7 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import '../styles/login.css';
 import { demoRegistro } from '../services/api.js';
-import logo from '../assets/AMSI_Logo.png';
+import logo from '../assets/AMBSI_Logo.webp';
 
 function DemoRegistroPage() {
 	const navigate = useNavigate();
@@ -66,9 +66,9 @@ function DemoRegistroPage() {
 		<div className="login-container">
 			{/* ── Lado esquerdo: branding ── */}
 			<div className="login-branding">
-				<img src={logo} alt="AMSI Logo" className="branding-logo" />
-				<h1 className="branding-title">AMSI</h1>
-				<p className="branding-subtitle">Associação de Moradores de Santa Isabel</p>
+				<img src={logo} alt="AMBSI Logo" className="branding-logo" />
+				<h1 className="branding-title">AMBSI</h1>
+				<p className="branding-subtitle">Associação de Moradores do Bosque de Santa Isabel</p>
 				<div className="branding-divider" />
 				<p className="branding-tagline">
 					Crie sua conta para participar do ensaio de apresentação

@@ -9,7 +9,7 @@
  * api/toast são mockados.
  */
 
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, fireEvent, waitFor } from '@testing-library/react';
 import UserRegisterModal from '../components/UserRegisterModal.jsx';
 import * as api from '../services/api.js';
 

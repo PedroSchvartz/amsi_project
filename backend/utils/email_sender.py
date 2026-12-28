@@ -14,7 +14,7 @@ def enviar_email(destinatario: str, assunto: str, corpo: str, anexos: list[dict]
         return False
 
     payload = {
-        "sender": {"name": "AMSI Project", "email": EMAIL_REMETENTE},
+        "sender": {"name": "AMBSI Project", "email": EMAIL_REMETENTE},
         "to": [{"email": destinatario}],
         "subject": assunto,
         "htmlContent": corpo,

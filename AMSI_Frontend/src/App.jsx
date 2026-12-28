@@ -1,13 +1,7 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import LoginPage from './pages/LoginPage';
 import HomePage from './components/Home';
-import UserListPage from './pages/UserListPage';
-import ClientRegisterPage from './pages/ClientRegisterPage';
-import ClientListPage from './pages/ClientListPage';
-import ClientEditPage from './pages/ClientEditPage';
-import ListaLancamentosPage from './pages/ListaLancamentosPage';
-import DefinirSenhaPage from './pages/DefinirSenhaPage';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 
 import PrivateRoute from './components/PrivateRoute';
@@ -17,14 +11,23 @@ import { ToastProvider } from './components/ToastStack';
 import { ExportacaoProvider } from './services/exportacaoContext';
 import { logout } from './services/auth';
 import { setSessaoExpiradaCallback } from './services/api';
-import Dashboard from './pages/dashboard';
-import TipoContaPage from './pages/TipoContaPage';
-import ParametrizacoesPage from './pages/ParametrizacoesPage';
-import MesStatusPage from './pages/MesStatusPage';
 import NotFoundPage from './pages/NotFoundPage';
-import DemoRegistroPage from './pages/DemoRegistroPage';
-import BacklogPage from './pages/BacklogPage';
-import ChangelogPage from './pages/ChangelogPage';
+
+// Telas carregadas sob demanda: o bundle inicial deixou de levar recharts/markdown/highlight para quem só abre o Login.
+const UserListPage = lazy(() => import('./pages/UserListPage'));
+const ClientRegisterPage = lazy(() => import('./pages/ClientRegisterPage'));
+const ClientListPage = lazy(() => import('./pages/ClientListPage'));
+const ClientEditPage = lazy(() => import('./pages/ClientEditPage'));
+const ListaLancamentosPage = lazy(() => import('./pages/ListaLancamentosPage'));
+const DefinirSenhaPage = lazy(() => import('./pages/DefinirSenhaPage'));
+const Dashboard = lazy(() => import('./pages/dashboard'));
+const TipoContaPage = lazy(() => import('./pages/TipoContaPage'));
+const ParametrizacoesPage = lazy(() => import('./pages/ParametrizacoesPage'));
+const MesStatusPage = lazy(() => import('./pages/MesStatusPage'));
+const AcessosPage = lazy(() => import('./pages/AcessosPage'));
+const DemoRegistroPage = lazy(() => import('./pages/DemoRegistroPage'));
+const BacklogPage = lazy(() => import('./pages/BacklogPage'));
+const ChangelogPage = lazy(() => import('./pages/ChangelogPage'));
 
 /* ════════════════════════════════════════
    SPINNER GLOBAL DE CARREGAMENTO
@@ -231,6 +234,7 @@ function App() {
 			<BrowserRouter>
 				<MonitorRede />
 				<MonitorSessao />
+				<Suspense fallback={null}>
 				<Routes>
 					{/* Páginas públicas */}
 					<Route path="/" element={<LoginPage />} />
@@ -346,10 +350,20 @@ function App() {
 								</PrivateRoute>
 							}
 						/>
+
+						<Route
+							path="/acessos"
+							element={
+								<PrivateRoute adminOnly>
+									<AcessosPage />
+								</PrivateRoute>
+							}
+						/>
 						<Route path="*" element={<NotFoundPage />} />
 					</Route>
 					<Route path="*" element={<NotFoundPage />} />
 				</Routes>
+				</Suspense>
 			</BrowserRouter>
 		</LoadingProvider>
 		</ExportacaoProvider>

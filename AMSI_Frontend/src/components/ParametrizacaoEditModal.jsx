@@ -101,7 +101,7 @@ function ParametrizacaoEditModal({ parametrizacao = null, tiposConta = [], onSal
 								value={nome}
 								onChange={(e) => setNome(e.target.value)}
 								required
-								style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--input-bg)', color: 'var(--text)', boxSizing: 'border-box' }}
+								style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border-control)', background: 'var(--input-bg)', color: 'var(--text)', boxSizing: 'border-box' }}
 							/>
 						</div>
 
@@ -113,7 +113,7 @@ function ParametrizacaoEditModal({ parametrizacao = null, tiposConta = [], onSal
 								value={idTipoConta}
 								onChange={(e) => setIdTipoConta(e.target.value)}
 								required
-								style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--input-bg)', color: 'var(--text)' }}
+								style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border-control)', background: 'var(--input-bg)', color: 'var(--text)' }}
 							>
 								<option value="">Selecione</option>
 								{tiposConta.map((t) => (
@@ -134,7 +134,7 @@ function ParametrizacaoEditModal({ parametrizacao = null, tiposConta = [], onSal
 								value={valor}
 								onChange={(e) => setValor(e.target.value.replace(/[^0-9,]/g, ''))}
 								placeholder="0,00"
-								style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--input-bg)', color: 'var(--text)', boxSizing: 'border-box' }}
+								style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border-control)', background: 'var(--input-bg)', color: 'var(--text)', boxSizing: 'border-box' }}
 							/>
 						</div>
 
@@ -145,7 +145,7 @@ function ParametrizacaoEditModal({ parametrizacao = null, tiposConta = [], onSal
 							<button
 								type="button"
 								onClick={() => setSeletorAberto(true)}
-								style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--input-bg)', color: 'var(--text)', cursor: 'pointer', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 8 }}
+								style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border-control)', background: 'var(--input-bg)', color: 'var(--text)', cursor: 'pointer', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 8 }}
 							>
 								<i className="bi bi-people-fill" style={{ color: 'var(--primary)' }} />
 								{idsClifor.length > 0
@@ -158,7 +158,7 @@ function ParametrizacaoEditModal({ parametrizacao = null, tiposConta = [], onSal
 							<button
 								type="button"
 								onClick={onFechar}
-								style={{ padding: '8px 18px', borderRadius: 8, border: '1px solid var(--border)', background: 'transparent', color: 'var(--text)', cursor: 'pointer' }}
+								style={{ padding: '8px 18px', borderRadius: 8, border: '1px solid var(--border-control)', background: 'transparent', color: 'var(--text)', cursor: 'pointer' }}
 							>
 								Cancelar
 							</button>

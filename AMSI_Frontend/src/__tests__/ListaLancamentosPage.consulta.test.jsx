@@ -9,7 +9,7 @@
  * getCliforDoUsuario mockado alimentando a busca automática.
  */
 
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import ListaLancamentosPage from '../pages/ListaLancamentosPage.jsx';
 import * as api from '../services/api.js';
 

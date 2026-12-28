@@ -1,16 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useLocation, Outlet } from 'react-router-dom';
 import ErrorBoundary from './ErrorBoundary';
 import '../styles/layout.css';
-import logo from '../assets/AMSI_Logo.png';
-import { getUserFromToken, logout, isAdmin, isOperador, isConsulta } from '../services/auth';
+import logo from '../assets/AMBSI_Logo.webp';
+import { logout, isAdmin, isOperador, isConsulta } from '../services/auth';
 import { logoutUser } from '../services/api';
 import PerfilPopup from './PerfilCompletoPopup.jsx';
 import TrocarSenhaModal from './TrocarSenhaModal.jsx';
+import { useVisitaTela } from '../services/visitaTela';
 
 function Layout() {
 	const navigate = useNavigate();
 	const location = useLocation();
+	useVisitaTela(location.pathname);
 
 	const [menuAberto, setMenuAberto] = useState(false);
 	const [trocarSenhaAberto, setTrocarSenhaAberto] = useState(false);
@@ -42,7 +44,9 @@ function Layout() {
 	const handleSair = async () => {
 		try {
 			await logoutUser();
-		} catch {}
+		} catch {
+			// logout no servidor é melhor-esforço: a sessão local sai de qualquer jeito
+		}
 		logout();
 		navigate('/');
 	};
@@ -64,11 +68,10 @@ function Layout() {
 		return () => document.removeEventListener('mousedown', handleClickFora);
 	}, [paramAberto]);
 
-	const payload = getUserFromToken();
 	const usuarioLocal = JSON.parse(localStorage.getItem('user') || 'null');
 	const nomeUsuario = usuarioLocal?.nome || 'Usuário';
 	const isActive = (path) => location.pathname === path;
-	const paramAtivo = isActive('/tipo_conta') || isActive('/parametrizacoes') || isActive('/mes-status');
+	const paramAtivo = isActive('/tipo_conta') || isActive('/parametrizacoes') || isActive('/mes-status') || isActive('/acessos');
 
 	const menuLinks = [
 		(admin || operador || consulta) && { to: '/dashboard', label: 'Dashboard', icon: 'bi-speedometer2' },
@@ -102,9 +105,9 @@ function Layout() {
 
 				{/* Logo + nome do sistema */}
 				<Link to="/home" className="layout-topbar__brand">
-					<img src={logo} alt="AMSI Logo" className="layout-topbar__logo" />
+					<img src={logo} alt="AMBSI Logo" className="layout-topbar__logo" />
 					<span className="layout-topbar__title">
-						Associação de Moradores de Santa Isabel
+						Associação de Moradores do Bosque de Santa Isabel
 					</span>
 				</Link>
 
@@ -183,6 +186,14 @@ function Layout() {
 						>
 							<i className="bi bi-calendar-check" />
 							Status do Mês
+						</Link>
+						<Link
+							to="/acessos"
+							className={`layout-menu-mobile__item layout-menu-mobile__subitem ${isActive('/acessos') ? 'layout-menu-mobile__item--active' : ''}`}
+							onClick={() => setMenuAberto(false)}
+						>
+							<i className="bi bi-clock-history" />
+							Histórico de Acesso
 						</Link>
 					</>
 				)}
@@ -271,6 +282,14 @@ function Layout() {
 										<i className="bi bi-calendar-check" />
 										Status do Mês
 									</Link>
+									<Link
+										to="/acessos"
+										className={`layout-param__item ${isActive('/acessos') ? 'layout-param__item--active' : ''}`}
+										onClick={() => setParamAberto(false)}
+									>
+										<i className="bi bi-clock-history" />
+										Histórico de Acesso
+									</Link>
 								</div>
 							)}
 						</div>
@@ -297,7 +316,9 @@ function Layout() {
 			    ════════════════════════════════════════ */}
 			<main id="conteudo" tabIndex={-1} className="layout-content">
 				<ErrorBoundary>
-					<Outlet />
+					<Suspense fallback={null}>
+						<Outlet />
+					</Suspense>
 				</ErrorBoundary>
 			</main>
 
@@ -307,8 +328,8 @@ function Layout() {
 			<footer className="layout-footer">
 				<span className="layout-footer__nome">
 					{/* Texto abreviado no mobile via CSS */}
-					<span className="d-none d-sm-inline">AMSI — Associação de Moradores de Santa Isabel</span>
-					<span className="d-inline d-sm-none">AMSI</span>
+					<span className="d-none d-sm-inline">AMBSI — Associação de Moradores do Bosque de Santa Isabel</span>
+					<span className="d-inline d-sm-none">AMBSI</span>
 				</span>
 				<span>© {new Date().getFullYear()}</span>
 			</footer>

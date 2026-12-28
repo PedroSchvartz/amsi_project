@@ -83,7 +83,6 @@ export function ExportacaoProvider({ children }) {
 			ativo = false;
 			clearInterval(timer);
 		};
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [job?.jobId, job?.status]);
 
 	// Inicia a exportação. entrega padrão = download automático. → true se começou.

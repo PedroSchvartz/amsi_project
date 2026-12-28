@@ -35,7 +35,7 @@ async function fetchComLoading(url, options, { silencioso = false } = {}) {
 					// retry também falhou — cai no throw abaixo
 				}
 			}
-			throw new Error('');
+			throw new Error('', { cause: err });
 		}
 		throw err;
 	} finally {
@@ -947,6 +947,78 @@ export const setMesStatus = async (competencia, status) => {
 export const deleteMesStatus = async (competencia) => {
 	const response = await fetchComLoading(`${BASE_URL}/mes-status/${competencia}`, {
 		method: 'DELETE',
+		headers: authHeaders()
+	});
+	return handleResponse(response);
+};
+
+// ======================
+// 🕑 HISTÓRICO DE ACESSO (Admin)
+// ======================
+
+// params: { inicio, fim } em AAAA-MM-DD (datas inclusivas). Resposta: { totais, por_usuario,
+// por_acao, por_dia, nunca_acessaram } — ver backend/routes/acessos.py.
+const queryString = (params) => {
+	const q = new URLSearchParams();
+	Object.entries(params).forEach(([k, v]) => {
+		if (v !== undefined && v !== null && v !== '') q.set(k, v);
+	});
+	const s = q.toString();
+	return s ? `?${s}` : '';
+};
+
+export const getAcessosResumo = async (params = {}) => {
+	const response = await fetchComLoading(`${BASE_URL}/acessos/resumo${queryString(params)}`, {
+		method: 'GET',
+		headers: authHeaders()
+	});
+	return handleResponse(response);
+};
+
+// params: { inicio, fim, id_usuario, perfil, acao: criar|editar|apagar, entidade, limit, offset }
+// Resposta: { total, itens: [sessão] }.
+export const getAcessos = async (params = {}) => {
+	const response = await fetchComLoading(`${BASE_URL}/acessos/${queryString(params)}`, {
+		method: 'GET',
+		headers: authHeaders()
+	});
+	return handleResponse(response);
+};
+
+// O que uma sessão fez: { acoes: [...], alteracoes: [...] } (alteracoes só existe após a auditoria por campo).
+export const getAcoesDaSessao = async (id_login) => {
+	const response = await fetchComLoading(`${BASE_URL}/acessos/${id_login}/acoes`, {
+		method: 'GET',
+		headers: authHeaders()
+	});
+	return handleResponse(response);
+};
+
+// Visitas às telas (beacon). Telemetria informativa: modo silencioso (sem overlay) e quem chama ignora o erro.
+// Backend responde 204, idempotente por sessão e tela.
+export const postVisitaTela = async (tela) => {
+	const response = await fetchComLoading(
+		`${BASE_URL}/acessos/tela`,
+		{ method: 'POST', headers: authHeaders(), body: JSON.stringify({ tela }) },
+		{ silencioso: true }
+	);
+	return handleResponse(response);
+};
+
+// Quem acessou / não acessou cada tela no período: { inicio, fim, telas: [{ tela, rotulo, acessaram, nao_acessaram }] }.
+export const getAcessosPorTela = async (params = {}) => {
+	const response = await fetchComLoading(`${BASE_URL}/acessos/telas${queryString(params)}`, {
+		method: 'GET',
+		headers: authHeaders()
+	});
+	return handleResponse(response);
+};
+
+// Histórico de um usuário, sessões da mais recente à mais antiga: { usuario, total_sessoes, sessoes: [...] }.
+// params: { inicio, fim, limit (1-100), offset }; sem inicio/fim = histórico inteiro.
+export const getAcessosDoUsuario = async (id_usuario, params = {}) => {
+	const response = await fetchComLoading(`${BASE_URL}/acessos/usuario/${id_usuario}${queryString(params)}`, {
+		method: 'GET',
 		headers: authHeaders()
 	});
 	return handleResponse(response);

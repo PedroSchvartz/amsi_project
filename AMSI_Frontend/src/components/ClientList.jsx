@@ -158,7 +158,7 @@ function ClientList() {
 									<span className="cl-th-info">
 										Associado
 										<span className="cl-tooltip-box">
-											"Sim" quando a entidade é associada da AMSI — usado para distingui-la de
+											"Sim" quando a entidade é associada da AMBSI — usado para distingui-la de
 											clientes/fornecedores que não fazem parte do quadro de associados.
 										</span>
 									</span>

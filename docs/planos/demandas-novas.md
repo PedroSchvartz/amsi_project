@@ -366,6 +366,19 @@ Permitir que associados paguem seus lançamentos via PIX gerado pelo próprio si
 
 ---
 
+## Renomear AMSI para AMBSI (2026-12-26)
+
+Nome novo: **AMBSI**, Associação de Moradores do Bosque de Santa Isabel (a sigla AMSI deixa de existir).
+
+**Feito (só o que não toca o banco):** logo novo (`AMSI_Frontend/src/assets/AMBSI_Logo.webp`, no lugar de `AMSI_Logo.png`), favicon novo
+(`public/favicon.png`, `favicon.ico`, `apple-touch-icon.png`), textos visíveis do frontend (título da aba, topo, login, home, definir senha,
+alt do logo) e dos e-mails do backend (remetente, assuntos, cabeçalho, rodapé). O título da API em `main.py` **não** foi trocado (ainda "AMSI Project").
+
+**Pendente (depois, em bloco):** trocar AMSI por AMBSI no código todo: variáveis `AMSI_*` (ex.: `AMSI_BACKEND_URL`),
+nome da pasta/repositório, banco (nome do banco, usuário, `amsi_prod_*` dos dumps), e-mails de teste `@amsi.com`,
+comentários e cabeçalhos de CSS, `CLAUDE.md`, `contexto_macro*`, skills e memória. Atenção: renomear o banco ou as
+variáveis de ambiente exige mudar Railway e Vercel juntos. Inclui também o título da API em `main.py`.
+
 ## Reunião 2026-09-09 — demandas de produto (pendentes)
 
 > Itens **novos** levantados na reunião de 2026-09-09. A maior parte já foi **entregue em

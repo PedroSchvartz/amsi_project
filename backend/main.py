@@ -4,7 +4,7 @@ from fastapi.responses import JSONResponse
 import logging
 
 from database import engine, Base
-from models import usuario, tipo_conta, cliente_fornecedor, endereco, contato, login, lancamento, token_ativo, log_atividade, senha_token, parametrizacao, mes_status
+from models import usuario, tipo_conta, cliente_fornecedor, endereco, contato, login, lancamento, token_ativo, log_atividade, senha_token, parametrizacao, mes_status, log_auditoria, acesso_tela
 from routes import usuario as usuario_router
 from routes import login as login_router
 from routes import tipo_conta as tipo_lancamento_router
@@ -16,6 +16,7 @@ from routes import demo as demo_router
 from routes import log_atividade as log_atividade_router
 from routes import parametrizacao as parametrizacao_router
 from routes import mes_status as mes_status_router
+from routes import acessos as acessos_router
 from auth.router import router as auth_router
 
 from fastapi.middleware.cors import CORSMiddleware
@@ -26,6 +27,9 @@ from utils.rate_limit import limiter
 from slowapi.errors import RateLimitExceeded
 from slowapi import _rate_limit_exceeded_handler
 
+from utils.auditoria import ativar as ativar_auditoria
+
+ativar_auditoria()  # liga so os listeners; nao toca o banco
 Base.metadata.create_all(bind=engine)
 
 
@@ -60,6 +64,34 @@ def _aplicar_migracoes():
                     "CREATE INDEX IF NOT EXISTS idx_token_ativo_login ON token_ativo(id_login_fk)"
                 ))
                 conn.commit()
+
+    # Migration: login.ultima_interacao + indices do historico de acesso (idempotente, aditiva).
+    if "login" in insp.get_table_names():
+        cols = [c["name"] for c in insp.get_columns("login")]
+        if "ultima_interacao" not in cols:
+            with engine.connect() as conn:
+                conn.execute(text("ALTER TABLE login ADD COLUMN ultima_interacao TIMESTAMP DEFAULT NULL"))
+                conn.commit()
+        with engine.connect() as conn:
+            conn.execute(text("CREATE INDEX IF NOT EXISTS idx_login_data ON login(data_login)"))
+            conn.execute(text("CREATE INDEX IF NOT EXISTS idx_login_usuario ON login(id_usuario_fk, data_login)"))
+            conn.commit()
+
+    # Migration: indices de log_atividade previstos no DDL mas ausentes onde a tabela nasceu por create_all
+    # antigo (o COUNT por sessao de /acessos/ virava varredura completa). Idempotente e aditiva.
+    if "log_atividade" in insp.get_table_names():
+        with engine.connect() as conn:
+            conn.execute(text("CREATE INDEX IF NOT EXISTS idx_log_atividade_login ON log_atividade(id_login_fk)"))
+            conn.execute(text("CREATE INDEX IF NOT EXISTS idx_log_atividade_usuario ON log_atividade(id_usuario_fk)"))
+            conn.execute(text("CREATE INDEX IF NOT EXISTS idx_log_atividade_ts ON log_atividade(timestamp)"))
+            conn.commit()
+
+    # Migration: indices de acesso_tela (a tabela pode ter nascido do create_all antes de o model declara-los).
+    if "acesso_tela" in insp.get_table_names():
+        with engine.connect() as conn:
+            conn.execute(text("CREATE INDEX IF NOT EXISTS idx_acesso_tela_tela ON acesso_tela(tela, entrada)"))
+            conn.execute(text("CREATE INDEX IF NOT EXISTS idx_acesso_tela_usuario ON acesso_tela(id_usuario_fk, entrada)"))
+            conn.commit()
 
     # Migration: colunas 'nome_usual' e 'lote' em clientefornecedor (texto opcional).
     # Igual ao caso 'lote' de lancamento: o model as declara, mas o create_all não
@@ -529,6 +561,7 @@ app.include_router(demo_router.router)
 app.include_router(log_atividade_router.router)
 app.include_router(parametrizacao_router.router)
 app.include_router(mes_status_router.router)
+app.include_router(acessos_router.router)
 if APP_ENV != "production":
     app.include_router(logs_router)
 
