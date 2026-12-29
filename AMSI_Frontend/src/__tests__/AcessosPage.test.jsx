@@ -211,7 +211,9 @@ describe('Quem acessou o quê — por tela', () => {
 });
 
 describe('Quem acessou o quê — por usuário', () => {
+	// Sem ninguém "ativo" no período não há usuário padrão: o teste escolhe o usuário na mão, como o Admin faria.
 	const abrir = async () => {
+		api.getAcessosResumo.mockResolvedValue({ ...resumo, por_usuario: [] });
 		render(<AcessosPage />);
 		await screen.findByText('Carla Dashboard');
 		fireEvent.click(screen.getByRole('button', { name: 'Por usuário' }));
@@ -219,7 +221,17 @@ describe('Quem acessou o quê — por usuário', () => {
 		fireEvent.change(screen.getByLabelText('Ver usuário'), { target: { value: '1' } });
 	};
 
-	it('sem usuário escolhido orienta o próximo passo', async () => {
+	// Comportamento mudado de propósito (2026-12-28): antes abria vazio ("Escolha um usuário…") e parecia que nada carregava.
+	it('sem escolha, abre já com o usuário que acessou por último no período', async () => {
+		render(<AcessosPage />);
+		fireEvent.click(await screen.findByRole('button', { name: 'Por usuário' }));
+		await waitFor(() => expect(api.getAcessosDoUsuario).toHaveBeenCalled());
+		expect(api.getAcessosDoUsuario.mock.calls[0][0]).toBe('2'); // Beto (21/12) acessou depois da Ana (20/12)
+		expect(screen.getByLabelText('Ver usuário').value).toBe('2');
+	});
+
+	it('sem ninguém com acesso no período, orienta o próximo passo', async () => {
+		api.getAcessosResumo.mockResolvedValue({ ...resumo, por_usuario: [] });
 		render(<AcessosPage />);
 		fireEvent.click(await screen.findByRole('button', { name: 'Por usuário' }));
 		expect(screen.getByText(/Escolha um usuário para ver/)).toBeTruthy();

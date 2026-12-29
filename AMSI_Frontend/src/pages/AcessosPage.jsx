@@ -199,6 +199,10 @@ function AcessosPage() {
 	const maxAcao = Math.max(1, ...(resumo?.por_acao || []).map((a) => a.total));
 	const dias = useMemo(() => (resumo && periodoValido ? diasDoPeriodo(inicio, fim, resumo.por_dia) : []), [resumo, inicio, fim, periodoValido]);
 
+	// Sem escolha, o eixo "Por usuário" abre no último a acessar (como "Por tela" abre na mais visitada).
+	const ultimoAcessou = useMemo(() => (resumo?.por_usuario || []).reduce((m, u) => (u.ultimo_acesso && (!m || u.ultimo_acesso > m.ultimo_acesso) ? u : m), null), [resumo]);
+	const idUsuario = usuarioSel || (ultimoAcessou ? String(ultimoAcessou.id_usuario) : '');
+
 	const abrirUsuario = (id) => {
 		setUsuarioSel(String(id));
 		setEixo('usuario');
@@ -289,7 +293,7 @@ function AcessosPage() {
 				{eixo === 'tela' ? (
 					<PorTela inicio={inicio} fim={fim} periodoValido={periodoValido} onVerUsuario={abrirUsuario} />
 				) : (
-					<PorUsuario usuarios={usuarios} id={usuarioSel} onMudarId={setUsuarioSel} inicio={inicio} fim={fim} periodoValido={periodoValido} />
+					<PorUsuario usuarios={usuarios} id={idUsuario} onMudarId={setUsuarioSel} inicio={inicio} fim={fim} periodoValido={periodoValido} />
 				)}
 			</section>
 
